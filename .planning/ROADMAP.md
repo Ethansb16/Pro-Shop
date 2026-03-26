@@ -28,7 +28,9 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. The vendored Three.js files load via import map with no CDN requests (verifiable in DevTools Network tab with internet disabled)
   3. The guide content from proshop-guide (8).html is embedded as a JS string and DOMParser can return a non-empty HTML fragment for each of the ten station sections
   4. Window resize and HiDPI pixel ratio are handled — no blurry or distorted canvas on resize
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 01-01-PLAN.md — Build scripts, vendor bundle, guide embedding, index.html with Three.js canvas + resize + content verification
 **UI hint**: yes
 
 ### Phase 2: Movement & World
@@ -76,7 +78,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold | 0/TBD | Not started | - |
+| 1. Scaffold | 0/1 | Planned | - |
 | 2. Movement & World | 0/TBD | Not started | - |
 | 3. Stations & Interaction | 0/TBD | Not started | - |
 | 4. Polish & Validation | 0/TBD | Not started | - |
