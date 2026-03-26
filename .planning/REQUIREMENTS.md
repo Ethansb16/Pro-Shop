@@ -77,41 +77,39 @@
 
 ## Traceability
 
-*(Populated during roadmap creation)*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENV-01 | — | Pending |
-| ENV-02 | — | Pending |
-| ENV-03 | — | Pending |
-| ENV-04 | — | Pending |
-| MOV-01 | — | Pending |
-| MOV-02 | — | Pending |
-| MOV-03 | — | Pending |
-| MOV-04 | — | Pending |
-| MOV-05 | — | Pending |
-| CON-01 | — | Pending |
-| CON-02 | — | Pending |
-| CON-03 | — | Pending |
-| CON-04 | — | Pending |
-| STN-01 | — | Pending |
-| STN-02 | — | Pending |
-| STN-03 | — | Pending |
-| STN-04 | — | Pending |
-| STN-05 | — | Pending |
-| STN-06 | — | Pending |
-| STN-07 | — | Pending |
-| STN-08 | — | Pending |
-| STN-09 | — | Pending |
-| STN-10 | — | Pending |
-| DEL-01 | — | Pending |
-| DEL-02 | — | Pending |
+| DEL-01 | Phase 1 | Pending |
+| DEL-02 | Phase 1 | Pending |
+| CON-01 | Phase 1 | Pending |
+| ENV-01 | Phase 2 | Pending |
+| ENV-02 | Phase 2 | Pending |
+| ENV-03 | Phase 2 | Pending |
+| ENV-04 | Phase 2 | Pending |
+| MOV-01 | Phase 2 | Pending |
+| MOV-02 | Phase 2 | Pending |
+| MOV-03 | Phase 2 | Pending |
+| MOV-04 | Phase 3 | Pending |
+| MOV-05 | Phase 3 | Pending |
+| CON-02 | Phase 3 | Pending |
+| CON-03 | Phase 3 | Pending |
+| CON-04 | Phase 3 | Pending |
+| STN-01 | Phase 3 | Pending |
+| STN-02 | Phase 3 | Pending |
+| STN-03 | Phase 3 | Pending |
+| STN-04 | Phase 3 | Pending |
+| STN-05 | Phase 3 | Pending |
+| STN-06 | Phase 3 | Pending |
+| STN-07 | Phase 3 | Pending |
+| STN-08 | Phase 3 | Pending |
+| STN-09 | Phase 3 | Pending |
+| STN-10 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 25 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 25 ⚠️
+- Mapped to phases: 25
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-26*
-*Last updated: 2026-03-26 after initial definition*
+*Last updated: 2026-03-26 after roadmap creation*
