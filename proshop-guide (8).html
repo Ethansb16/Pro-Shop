@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Shop Staff Guide — Cal Poly Rec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Cal+Sans&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   SHADCN/UI DARK — DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  /* shadcn dark palette */
+  --background:    #09090b;
+  --surface:       #111113;
+  --surface-2:     #18181b;
+  --surface-3:     #1f1f23;
+  --border:        #27272a;
+  --border-hover:  #3f3f46;
+  --muted:         #27272a;
+  --muted-fg:      #71717a;
+  --fg:            #fafafa;
+  --fg-2:          #e4e4e7;
+  --fg-3:          #a1a1aa;
+
+  /* brand accent — emerald */
+  --accent:        #10b981;
+  --accent-dim:    #059669;
+  --accent-fg:     #d1fae5;
+  --accent-muted:  rgba(16,185,129,.12);
+  --accent-border: rgba(16,185,129,.25);
+
+  /* amber for highlights */
+  --amber:         #f59e0b;
+  --amber-muted:   rgba(245,158,11,.12);
+  --amber-border:  rgba(245,158,11,.25);
+  --amber-fg:      #fef3c7;
+
+  /* semantic */
+  --red:           #ef4444;
+  --red-muted:     rgba(239,68,68,.12);
+  --red-border:    rgba(239,68,68,.25);
+  --red-fg:        #fee2e2;
+  --blue:          #3b82f6;
+  --blue-muted:    rgba(59,130,246,.12);
+  --blue-border:   rgba(59,130,246,.25);
+  --blue-fg:       #dbeafe;
+
+  /* shadows */
+  --shadow-sm:  0 1px 2px rgba(0,0,0,.5);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.6);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,.7);
+  --shadow-glow:0 0 0 1px var(--border);
+
+  /* radius — shadcn standard */
+  --r:    8px;
+  --r-sm: 6px;
+  --r-lg: 12px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--background);
+  color: var(--fg-2);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* subtle grid texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ══════════════════════════
+   HEADER
+══════════════════════════ */
+header {
+  background: rgba(9,9,11,.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner {
+  max-width: 1320px; margin: 0 auto;
+  padding: 0 24px; height: 56px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo-area {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; flex-shrink: 0; user-select: none;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 0 0 1px rgba(16,185,129,.3);
+  transition: box-shadow .15s, transform .15s;
+}
+.logo-area:hover .logo-icon {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 16px rgba(16,185,129,.2);
+  transform: scale(1.05);
+}
+.logo-text h1 {
+  font-size: 14px; font-weight: 600;
+  color: var(--fg); letter-spacing: -.01em; line-height: 1.2;
+}
+.logo-text span {
+  font-size: 10px; color: var(--muted-fg);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+
+/* search */
+.search-wrap { flex: 1; max-width: 360px; position: relative; }
+.search-wrap input {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--fg-2);
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-wrap input::placeholder { color: var(--muted-fg); }
+.search-wrap input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(16,185,129,.15);
+}
+.search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--muted-fg); font-size: 13px; pointer-events: none;
+}
+#search-results {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg);
+  display: none; z-index: 300; max-height: 300px; overflow-y: auto;
+}
+.sri {
+  padding: 10px 12px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+.sri:last-child { border-bottom: none; }
+.sri:hover { background: var(--surface-3); }
+.sri strong { font-size: 13px; color: var(--fg); display: block; font-weight: 500; }
+.sri p { font-size: 11px; color: var(--muted-fg); margin-top: 1px; }
+
+.header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.header-date { font-size: 11px; color: var(--muted-fg); white-space: nowrap; }
+#vibes-btn {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 5px 11px;
+  color: var(--fg-3); font-family: 'Inter', sans-serif;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+#vibes-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+#vibes-btn.playing {
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* ══════════════════════════
+   NAV TABS
+══════════════════════════ */
+.nav-tabs {
+  background: rgba(9,9,11,.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 56px; z-index: 90;
+}
+.nav-tabs-inner {
+  max-width: 1320px; margin: 0 auto;
+  padding: 0 24px;
+  display: flex; align-items: stretch; gap: 0;
+}
+.nav-tab {
+  padding: 0 14px; height: 44px;
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px;
+  color: var(--muted-fg); cursor: pointer; border: none; background: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+  display: flex; align-items: center;
+}
+.nav-tab:hover { color: var(--fg-2); }
+.nav-tab.active { color: var(--fg); border-bottom-color: var(--accent); }
+
+.nav-group { position: relative; display: flex; align-items: stretch; }
+.nav-group-btn {
+  padding: 0 14px; height: 44px;
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px;
+  color: var(--muted-fg); cursor: pointer; border: none; background: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.nav-group-btn:hover { color: var(--fg-2); }
+.nav-group.group-active .nav-group-btn { color: var(--fg); border-bottom-color: var(--accent); }
+.ng-arrow {
+  font-size: 10px; opacity: .5;
+  transition: transform .2s; display: inline-block;
+}
+.nav-group.open .ng-arrow { transform: rotate(180deg); opacity: .8; }
+.nav-dropdown {
+  display: none; position: absolute;
+  top: calc(100% + 1px); left: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg);
+  min-width: 200px; z-index: 200; overflow: hidden;
+}
+.nav-group.open .nav-dropdown { display: block; animation: dropIn .12s ease; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.nav-drop-item {
+  display: block; width: 100%;
+  padding: 9px 14px;
+  font-family: 'Inter', sans-serif; font-weight: 400; font-size: 13px;
+  color: var(--fg-3); cursor: pointer; border: none; background: none;
+  text-align: left; white-space: nowrap;
+  border-left: 2px solid transparent;
+  transition: background .1s, color .1s, border-color .1s;
+}
+.nav-drop-item:hover { background: var(--surface-3); color: var(--fg-2); }
+.nav-drop-item.active { color: var(--accent); background: var(--accent-muted); border-left-color: var(--accent); font-weight: 500; }
+
+/* quiz pill in nav */
+.nav-tab-quiz {
+  background: var(--amber-muted) !important;
+  border: 1px solid var(--amber-border) !important;
+  color: var(--amber) !important;
+  border-radius: var(--r) !important;
+  margin: 8px 0 8px 6px !important;
+  padding: 0 13px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-bottom: none !important;
+}
+.nav-tab-quiz:hover { background: var(--amber-border) !important; }
+.nav-tab-quiz.active { border-bottom: none !important; }
+
+/* ══════════════════════════
+   MAIN
+══════════════════════════ */
+main { max-width: 1320px; margin: 0 auto; padding: 24px; position: relative; z-index: 1; }
+.section { display: none; }
+.section.active { display: block; animation: fadeUp .2s ease forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ══════════════════════════
+   HERO CARD
+══════════════════════════ */
+.hero-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.hero-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(16,185,129,.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-card::after {
+  content: '';
+  position: absolute; right: -20px; top: -20px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(16,185,129,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-card h2 {
+  font-size: 22px; font-weight: 700;
+  color: var(--fg); letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+.hero-card p { font-size: 14px; color: var(--fg-3); line-height: 1.6; max-width: 520px; }
+.hero-accent { color: var(--accent); }
+
+/* ══════════════════════════
+   QUICK LINKS
+══════════════════════════ */
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px; margin-bottom: 20px;
+}
+.quick-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s, transform .12s;
+}
+.quick-card:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-3);
+  transform: translateY(-1px);
+}
+.quick-card .qci { font-size: 20px; margin-bottom: 8px; display: block; }
+.quick-card h3 { font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 2px; }
+.quick-card p { font-size: 11px; color: var(--muted-fg); line-height: 1.4; }
+.quick-card-accent { border-color: var(--amber-border) !important; }
+.quick-card-accent:hover { border-color: var(--amber) !important; }
+
+/* ══════════════════════════
+   CARDS
+══════════════════════════ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.card:hover { border-color: var(--border-hover); }
+.card-header {
+  padding: 14px 16px 12px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.card-icon {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.ci-green  { background: var(--accent-muted);  }
+.ci-gold   { background: var(--amber-muted);   }
+.ci-blue   { background: var(--blue-muted);    }
+.ci-red    { background: var(--red-muted);     }
+.ci-purple { background: rgba(168,85,247,.12); }
+.card-header h3 { font-size: 14px; font-weight: 600; color: var(--fg); }
+.card-body { padding: 14px 16px; }
+
+/* ══════════════════════════
+   SECTION TITLE
+══════════════════════════ */
+.sec-title {
+  font-size: 16px; font-weight: 600; color: var(--fg);
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: -.01em;
+}
+
+/* ══════════════════════════
+   ALERTS
+══════════════════════════ */
+.alert {
+  border-radius: var(--r-sm);
+  padding: 10px 13px;
+  font-size: 13px; line-height: 1.55;
+  margin-bottom: 12px;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.ai { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.alert-green { background: var(--accent-muted); color: var(--accent-fg); border: 1px solid var(--accent-border); }
+.alert-gold  { background: var(--amber-muted);  color: var(--amber-fg);  border: 1px solid var(--amber-border);  }
+.alert-red   { background: var(--red-muted);    color: var(--red-fg);    border: 1px solid var(--red-border);    }
+.alert-blue  { background: var(--blue-muted);   color: var(--blue-fg);   border: 1px solid var(--blue-border);   }
+.alert strong { color: inherit; }
+
+/* ══════════════════════════
+   STEPS
+══════════════════════════ */
+.steps { list-style: none; counter-reset: steps; }
+.steps li {
+  counter-increment: steps;
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; line-height: 1.6; color: var(--fg-3);
+}
+.steps li:last-child { border-bottom: none; }
+.steps li::before {
+  content: counter(steps);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent-muted);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.steps li strong { color: var(--fg-2); }
+
+/* ══════════════════════════
+   ACCORDION
+══════════════════════════ */
+.accordion-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  margin-bottom: 6px; overflow: hidden;
+  background: var(--surface-2);
+}
+.accordion-trigger {
+  width: 100%; padding: 12px 14px;
+  background: none; border: none; text-align: left;
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px;
+  color: var(--fg-2); cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  transition: background .1s, color .1s;
+}
+.accordion-trigger:hover { background: var(--surface-3); color: var(--fg); }
+.accordion-arrow {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface-3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; flex-shrink: 0; color: var(--muted-fg);
+  transition: transform .2s, background .2s;
+}
+.accordion-item.open .accordion-arrow {
+  transform: rotate(180deg);
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.accordion-body { display: none; padding: 0 14px 13px; font-size: 13px; line-height: 1.7; color: var(--fg-3); }
+.accordion-item.open .accordion-body { display: block; }
+
+/* ══════════════════════════
+   CHECKLIST
+══════════════════════════ */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; font-size: 13px; color: var(--fg-3); line-height: 1.5;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none;
+  transition: color .15s;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-box {
+  width: 18px; height: 18px;
+  border: 1px solid var(--border-hover);
+  border-radius: 4px; flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; font-size: 10px; color: transparent;
+  background: var(--surface-3);
+}
+.checklist li.checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.checklist li.checked span { text-decoration: line-through; opacity: .4; }
+.reset-btn {
+  margin-top: 10px; padding: 5px 13px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px;
+  color: var(--muted-fg); cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.reset-btn:hover { border-color: var(--border-hover); color: var(--fg-2); }
+
+/* ══════════════════════════
+   BULLET LIST
+══════════════════════════ */
+.blist { list-style: none; }
+.blist li {
+  padding: 5px 0; font-size: 13px; color: var(--fg-3); line-height: 1.6;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.blist li:last-child { border-bottom: none; }
+.blist li::before { content: '–'; color: var(--accent); flex-shrink: 0; font-weight: 600; }
+
+/* ══════════════════════════
+   TABLE
+══════════════════════════ */
+.info-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.info-table th {
+  background: var(--surface-3);
+  padding: 8px 12px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--muted-fg);
+  border-bottom: 1px solid var(--border);
+}
+.info-table td {
+  padding: 9px 12px; border-bottom: 1px solid var(--border);
+  color: var(--fg-3); vertical-align: top; line-height: 1.5;
+}
+.info-table tr:last-child td { border-bottom: none; }
+.info-table td:first-child { font-weight: 500; color: var(--fg-2); }
+.info-table tr:hover td { background: var(--surface-3); }
+.row-accent { background: var(--accent-muted) !important; }
+.row-amber  { background: var(--amber-muted)  !important; }
+.row-red    { background: var(--red-muted)    !important; }
+
+/* ══════════════════════════
+   SUB-HEAD
+══════════════════════════ */
+.sub-head {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted-fg);
+  margin: 14px 0 8px;
+}
+.sub-head:first-child { margin-top: 0; }
+
+/* ══════════════════════════
+   LAYOUT HELPERS
+══════════════════════════ */
+.two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+/* ══════════════════════════
+   PHONE SCRIPT
+══════════════════════════ */
+.phone-script {
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-sm); padding: 11px 13px;
+  font-size: 13px; line-height: 1.7; color: var(--fg-3);
+  font-style: italic; margin: 10px 0;
+}
+
+/* ══════════════════════════
+   BADGE WIDGET
+══════════════════════════ */
+.badge-widget {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 20px; margin-bottom: 20px;
+}
+.badge-widget h3 { font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 14px; }
+.shift-selector { display: flex; gap: 8px; margin-bottom: 16px; }
+.shift-btn {
+  flex: 1; padding: 7px 10px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px;
+  cursor: pointer; color: var(--muted-fg);
+  transition: all .15s;
+}
+.shift-btn:hover { border-color: var(--border-hover); color: var(--fg-2); }
+.shift-btn.active { background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent); }
+.badge-progress-wrap { display: flex; align-items: center; gap: 14px; }
+.badge-ring-svg { flex-shrink: 0; }
+.badge-ring-track { fill: none; stroke: var(--surface-3); stroke-width: 5; }
+.badge-ring-fill {
+  fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round;
+  transform-origin: center; transform: rotate(-90deg);
+  transition: stroke-dashoffset .5s ease;
+}
+.badge-info h4 { font-size: 14px; font-weight: 600; color: var(--fg); }
+.badge-info p  { font-size: 12px; color: var(--muted-fg); }
+.badge-earned {
+  display: none; margin-top: 12px;
+  background: var(--accent-muted); border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm); padding: 11px 14px; text-align: center;
+}
+.badge-earned.show { display: block; animation: fadeUp .4s ease; }
+.badge-earned .be-icon { font-size: 28px; }
+.badge-earned h4 { font-size: 14px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+
+/* ══════════════════════════
+   QUIZ
+══════════════════════════ */
+.quiz-hero {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px 32px; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.quiz-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(245,158,11,.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+.quiz-hero::after {
+  content: '🧠'; position: absolute; right: 24px; top: 50%;
+  transform: translateY(-50%); font-size: 56px; opacity: .08;
+  pointer-events: none;
+}
+.quiz-hero h2 { font-size: 20px; font-weight: 700; color: var(--fg); margin-bottom: 6px; letter-spacing: -.02em; }
+.quiz-hero p { font-size: 13px; color: var(--fg-3); margin-bottom: 16px; }
+.quiz-start-btn {
+  padding: 8px 20px;
+  background: var(--amber-muted); border: 1px solid var(--amber-border);
+  border-radius: var(--r);
+  color: var(--amber); font-family: 'Inter', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s;
+}
+.quiz-start-btn:hover { background: var(--amber-border); }
+#quiz-container { display: none; }
+#quiz-progress-bar-wrap {
+  height: 3px; background: var(--surface-3); border-radius: 99px;
+  margin-bottom: 20px; overflow: hidden;
+}
+#quiz-progress-bar {
+  height: 100%; background: var(--accent);
+  border-radius: 99px; transition: width .4s ease;
+}
+.quiz-q-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px; margin-bottom: 12px;
+}
+.quiz-q-num {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted-fg); margin-bottom: 8px;
+}
+.quiz-q-text {
+  font-size: 16px; font-weight: 600; color: var(--fg);
+  line-height: 1.4; margin-bottom: 16px; letter-spacing: -.01em;
+}
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiz-opt {
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 10px 13px;
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  cursor: pointer; text-align: left; color: var(--fg-3);
+  transition: all .15s;
+}
+.quiz-opt:hover { border-color: var(--border-hover); color: var(--fg-2); background: var(--surface-2); }
+.quiz-opt.correct { background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent-fg); font-weight: 500; }
+.quiz-opt.wrong   { background: var(--red-muted);    border-color: var(--red-border);    color: var(--red-fg);    }
+.quiz-opt:disabled { cursor: default; }
+.quiz-feedback { margin-top: 12px; padding: 10px 13px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; display: none; }
+.quiz-feedback.show { display: block; }
+.quiz-feedback.right { background: var(--accent-muted); color: var(--accent-fg); border: 1px solid var(--accent-border); }
+.quiz-feedback.wrong { background: var(--red-muted);    color: var(--red-fg);    border: 1px solid var(--red-border);    }
+.quiz-next-btn {
+  margin-top: 14px; padding: 8px 18px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--fg-2); font-family: 'Inter', sans-serif;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  display: none; transition: all .15s;
+}
+.quiz-next-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+#quiz-results { display: none; text-align: center; padding: 32px 20px; }
+.quiz-score-ring {
+  width: 100px; height: 100px; border-radius: 50%;
+  margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; color: var(--fg);
+  border: 3px solid var(--border);
+  background: var(--surface-2);
+}
+.quiz-rank { font-size: 20px; font-weight: 700; color: var(--fg); margin-bottom: 4px; letter-spacing: -.02em; }
+.quiz-score-label { font-size: 13px; color: var(--muted-fg); margin-bottom: 20px; }
+.quiz-retry-btn {
+  padding: 8px 20px; margin: 0 4px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--fg-2); font-family: 'Inter', sans-serif;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all .15s;
+}
+.quiz-retry-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+.quiz-retry-btn.primary {
+  background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent);
+}
+
+/* ══════════════════════════
+   EASTER EGG OVERLAYS
+══════════════════════════ */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+#egg-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface-2); border: 1px solid var(--accent-border);
+  color: var(--fg); padding: 12px 20px;
+  border-radius: var(--r);
+  font-size: 14px; font-weight: 500;
+  z-index: 9998; box-shadow: var(--shadow-lg);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none; display: flex; align-items: center; gap: 8px;
+}
+#egg-toast.show { transform: translateX(-50%) translateY(0); }
+#wisdom-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 9997;
+  display: none; align-items: center; justify-content: center;
+}
+#wisdom-modal.show { display: flex; animation: fadeUp .2s ease; }
+.wisdom-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px 30px; max-width: 420px; width: 90%;
+  text-align: center; box-shadow: var(--shadow-lg);
+}
+.wisdom-box .wem { font-size: 40px; margin-bottom: 10px; }
+.wisdom-box h3 { font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 8px; letter-spacing: -.01em; }
+.wisdom-box p  { font-size: 13px; color: var(--fg-3); line-height: 1.65; }
+.wisdom-close {
+  margin-top: 18px; padding: 7px 20px;
+  background: var(--accent-muted); border: 1px solid var(--accent-border);
+  border-radius: var(--r); color: var(--accent);
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px; cursor: pointer;
+  transition: background .15s;
+}
+.wisdom-close:hover { background: var(--accent-border); }
+#idle-toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface-2); border: 1px solid var(--red-border);
+  color: var(--fg-2); padding: 12px 14px;
+  border-radius: var(--r); font-size: 13px;
+  z-index: 9996; box-shadow: var(--shadow-md);
+  transform: translateY(80px); transition: transform .35s ease;
+  max-width: 250px; display: none;
+}
+#idle-toast.show { transform: translateY(0); }
+#idle-toast strong { display: block; font-weight: 600; color: var(--red); margin-bottom: 2px; }
+
+/* vibes panel */
+#vibes-panel {
+  position: fixed; bottom: 0; left: 50%;
+  transform: translateX(-50%) translateY(100%);
+  background: var(--surface-2); border: 1px solid var(--border); border-bottom: none;
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 14px 20px 8px; z-index: 9990;
+  box-shadow: var(--shadow-lg);
+  transition: transform .35s cubic-bezier(.34,1.2,.64,1);
+  width: 340px; text-align: center;
+}
+#vibes-panel.show { transform: translateX(-50%) translateY(0); }
+#vibes-panel p { font-size: 11px; color: var(--muted-fg); margin-bottom: 8px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+
+/* ══════════════════════════
+   CODE / MONO BLOCKS
+══════════════════════════ */
+.code-block {
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 10px 13px;
+  font-family: 'Geist Mono', 'SF Mono', monospace; font-size: 12px;
+  color: var(--fg-3); margin: 8px 0; line-height: 1.6;
+}
+.code-block strong { color: var(--accent); font-weight: 500; }
+
+/* ══════════════════════════
+   FOOTER
+══════════════════════════ */
+footer {
+  text-align: center; padding: 16px 24px;
+  font-size: 11px; color: var(--muted-fg);
+  border-top: 1px solid var(--border);
+  margin-top: 12px; position: relative; z-index: 1;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-fg); }
+
+/* ══════════════════════════
+   WHITEBOARD
+══════════════════════════ */
+.wb-outer {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.wb-toolbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: var(--surface-3);
+}
+.wb-btn {
+  padding: 5px 11px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--fg-3); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.wb-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+.wb-btn.active { background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent); }
+.wb-btn.danger:hover { background: var(--red-muted); border-color: var(--red-border); color: var(--red); }
+.wb-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+.wb-size-wrap { display: flex; align-items: center; gap: 6px; }
+.wb-size-wrap label { font-size: 11px; color: var(--muted-fg); white-space: nowrap; }
+.wb-size-wrap input[type=range] {
+  width: 72px; accent-color: var(--accent);
+  cursor: pointer;
+}
+.wb-size-preview {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+  transition: width .1s, height .1s;
+  align-self: center;
+}
+.wb-colors { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.wb-color {
+  width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform .12s, border-color .12s;
+  flex-shrink: 0;
+}
+.wb-color:hover { transform: scale(1.2); }
+.wb-color.active { border-color: var(--fg); transform: scale(1.15); }
+.wb-canvas-wrap {
+  position: relative; overflow: hidden;
+  line-height: 0;
+}
+#whiteboard-canvas {
+  display: block; width: 100%;
+  cursor: crosshair; touch-action: none;
+  background: #0a0a0c;
+}
+#whiteboard-canvas.eraser-mode { cursor: cell; }
+
+/* ══════════════════════════
+   BRAIN BUILDER
+══════════════════════════ */
+.brain-outer {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.brain-toolbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: var(--surface-3);
+}
+.brain-btn {
+  padding: 5px 12px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--fg-3); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.brain-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+.brain-btn.active { background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent); }
+.brain-btn.amber { }
+.brain-btn.amber.active { background: var(--amber-muted); border-color: var(--amber-border); color: var(--amber); }
+.brain-info {
+  margin-left: auto; font-size: 11px; color: var(--muted-fg);
+  display: flex; align-items: center; gap: 10px;
+}
+.brain-canvas-wrap {
+  position: relative; overflow: hidden; line-height: 0;
+  background: #050508;
+}
+#brain-canvas {
+  display: block; width: 100%;
+  cursor: crosshair; user-select: none;
+}
+.brain-hint {
+  position: absolute; bottom: 14px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.7); border: 1px solid var(--border);
+  border-radius: 99px; padding: 5px 14px;
+  font-size: 11px; color: var(--muted-fg); white-space: nowrap;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+
+/* ══════════════════════════
+   GALLERY
+══════════════════════════ */
+.gallery-save-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: var(--surface-3);
+  border: 1px solid var(--border); border-radius: var(--r);
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.gallery-save-bar input {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 6px 11px;
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  color: var(--fg-2); outline: none; flex: 1; min-width: 120px;
+  transition: border-color .15s;
+}
+.gallery-save-bar input:focus { border-color: var(--accent); }
+.gallery-save-btn {
+  padding: 6px 16px;
+  background: var(--accent-muted); border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm);
+  color: var(--accent); font-family: 'Inter', sans-serif;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background .15s; white-space: nowrap;
+}
+.gallery-save-btn:hover { background: var(--accent-border); }
+.gallery-empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--muted-fg); font-size: 13px;
+}
+.gallery-empty .ge-icon { font-size: 36px; margin-bottom: 10px; }
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.gallery-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; cursor: pointer;
+  transition: border-color .15s, transform .15s;
+}
+.gallery-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.gallery-thumb {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover;
+  display: block; background: #0a0a0c;
+}
+.gallery-card-info { padding: 10px 12px; }
+.gallery-card-title { font-size: 13px; font-weight: 600; color: var(--fg-2); margin-bottom: 2px; }
+.gallery-card-meta { font-size: 11px; color: var(--muted-fg); display: flex; justify-content: space-between; align-items: center; }
+.gallery-card-del {
+  background: none; border: none; color: var(--muted-fg);
+  cursor: pointer; font-size: 13px; padding: 0 2px;
+  transition: color .15s;
+}
+.gallery-card-del:hover { color: var(--red); }
+/* Load confirm modal */
+#gallery-load-modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  z-index: 9997; display: none; align-items: center; justify-content: center;
+}
+#gallery-load-modal.show { display: flex; }
+.gallery-modal-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 24px 26px; max-width: 380px; width: 90%;
+  box-shadow: var(--shadow-lg);
+}
+.gallery-modal-box h3 { font-size: 15px; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
+.gallery-modal-box p  { font-size: 13px; color: var(--fg-3); margin-bottom: 18px; }
+.gallery-modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.gm-btn {
+  padding: 7px 18px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--fg-3); cursor: pointer; transition: all .15s;
+}
+.gm-btn:hover { border-color: var(--border-hover); color: var(--fg); }
+.gm-btn.primary {
+  background: var(--accent-muted); border-color: var(--accent-border); color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="egg-toast"><span id="egg-toast-msg">🏆 Pro Shop Legend Unlocked!</span></div>
+<div id="wisdom-modal"><div class="wisdom-box"><div class="wem" id="wis-em">💡</div><h3 id="wis-title">Staff Wisdom</h3><p id="wis-text"></p><button class="wisdom-close" onclick="closeWisdom()">Got it</button></div></div>
+<div id="idle-toast"><strong>🚨 Reminder!</strong>Always EXIT Fusion — never Sign Out!</div>
+<div id="vibes-panel"><p>🎵 Shift Vibes</p><iframe style="border-radius:6px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0" width="300" height="80" frameBorder="0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe></div>
+<div id="gallery-load-modal">
+  <div class="gallery-modal-box">
+    <h3>Load this drawing?</h3>
+    <p>This will replace your current canvas. Make sure you've saved anything you want to keep first.</p>
+    <div class="gallery-modal-actions">
+      <button class="gm-btn" onclick="cancelGalleryLoad()">Cancel</button>
+      <button class="gm-btn primary" onclick="confirmGalleryLoad()">Load Drawing</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-inner">
+    <div class="logo-area" id="logo-click-target">
+      <div class="logo-icon">🏌️</div>
+      <div class="logo-text">
+        <h1>Pro Shop Guide</h1>
+        <span>Cal Poly Rec Center</span>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search procedures, policies, contacts…" autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+    <div class="header-right">
+      <div class="header-date" id="header-date"></div>
+      <button id="vibes-btn" onclick="toggleVibes()">🎵 Shift Vibes</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ NAV ══ -->
+<nav class="nav-tabs">
+  <div class="nav-tabs-inner">
+    <button class="nav-tab active" data-tab="home">Home</button>
+    <div class="nav-group">
+      <button class="nav-group-btn" onclick="toggleGroup(this)">Fusion & Sales <span class="ng-arrow">▾</span></button>
+      <div class="nav-dropdown">
+        <button class="nav-drop-item" data-tab="fusion">💻 Fusion</button>
+        <button class="nav-drop-item" data-tab="cash">💳 Payments</button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" onclick="toggleGroup(this)">Equipment <span class="ng-arrow">▾</span></button>
+      <div class="nav-dropdown">
+        <button class="nav-drop-item" data-tab="rentals">🎾 Rentals & Equipment</button>
+        <button class="nav-drop-item" data-tab="locks">🔐 Locks & Lockers</button>
+        <button class="nav-drop-item" data-tab="lostfound">📦 Fees & Lost Items</button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" onclick="toggleGroup(this)">Shift Checklists <span class="ng-arrow">▾</span></button>
+      <div class="nav-dropdown">
+        <button class="nav-drop-item" data-tab="opening">🔑 Opening</button>
+        <button class="nav-drop-item" data-tab="midday">☀️ Mid-Day</button>
+        <button class="nav-drop-item" data-tab="closing">🔒 Closing</button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" onclick="toggleGroup(this)">Reference <span class="ng-arrow">▾</span></button>
+      <div class="nav-dropdown">
+        <button class="nav-drop-item" data-tab="scheduling">📅 Scheduling</button>
+        <button class="nav-drop-item" data-tab="policies">📋 Policies & FAQs</button>
+        <button class="nav-drop-item" data-tab="contacts">📞 Contacts</button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" onclick="toggleGroup(this)">✨ Fun Stuff <span class="ng-arrow">▾</span></button>
+      <div class="nav-dropdown">
+        <button class="nav-drop-item" data-tab="whiteboard">🎨 Whiteboard</button>
+        <button class="nav-drop-item" data-tab="brain">🧠 Brain Builder</button>
+      </div>
+    </div>
+    <button class="nav-tab nav-tab-quiz" onclick="switchTab('quiz')">🧪 Quiz</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══════════ HOME ══════════ -->
+<section class="section active" id="tab-home">
+  <div class="hero-card">
+    <h2>👋 Welcome to the <span class="hero-accent">Pro Shop Guide</span></h2>
+    <p>Everything you need for your shift — Fusion walkthroughs, checklists, fees, policies, and contacts. Search anything or use the nav above.</p>
+  </div>
+
+  <div class="badge-widget">
+    <h3>🏅 Today's Shift Tracker</h3>
+    <div class="shift-selector">
+      <button class="shift-btn" onclick="selectShift('opener',this)">🔑 Opener</button>
+      <button class="shift-btn" onclick="selectShift('midday',this)">☀️ Mid-Day</button>
+      <button class="shift-btn" onclick="selectShift('closer',this)">🔒 Closer</button>
+    </div>
+    <div class="badge-progress-wrap">
+      <svg class="badge-ring-svg" width="72" height="72" viewBox="0 0 72 72">
+        <circle class="badge-ring-track" cx="36" cy="36" r="30"/>
+        <circle class="badge-ring-fill" id="badge-ring" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+        <text id="badge-pct" x="36" y="41" text-anchor="middle" font-family="Inter" font-weight="700" font-size="14" fill="#10b981">0%</text>
+      </svg>
+      <div class="badge-info">
+        <h4 id="badge-title">Select your shift</h4>
+        <p id="badge-sub">Choose your shift type to start tracking</p>
+      </div>
+    </div>
+    <div class="badge-earned" id="badge-earned">
+      <div class="be-icon" id="badge-icon">🏆</div>
+      <h4 id="badge-name">Shift Complete!</h4>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <button class="quick-card" onclick="switchTab('fusion')"><span class="qci">💻</span><h3>Fusion</h3><p>Login, check-out, check-in, sales</p></button>
+    <button class="quick-card" onclick="switchTab('rentals')"><span class="qci">🎾</span><h3>Rentals</h3><p>Equipment, hand wraps, damage</p></button>
+    <button class="quick-card" onclick="switchTab('locks')"><span class="qci">🔐</span><h3>Locks</h3><p>Rental locks, cutting, bolt cutter</p></button>
+    <button class="quick-card" onclick="switchTab('lostfound')"><span class="qci">📦</span><h3>Fees & Lost</h3><p>Late fees, pick-up fees, abandoned</p></button>
+    <button class="quick-card" onclick="switchTab('cash')"><span class="qci">💳</span><h3>Payments</h3><p>Card-only policy, payment rules</p></button>
+    <button class="quick-card" onclick="switchTab('opening')"><span class="qci">🔑</span><h3>Opening</h3><p>Morning shift checklist</p></button>
+    <button class="quick-card" onclick="switchTab('midday')"><span class="qci">☀️</span><h3>Mid-Day</h3><p>Mid-shift checklist</p></button>
+    <button class="quick-card" onclick="switchTab('closing')"><span class="qci">🔒</span><h3>Closing</h3><p>End-of-day checklist</p></button>
+    <button class="quick-card" onclick="switchTab('scheduling')"><span class="qci">📅</span><h3>Scheduling</h3><p>When to Work, trades, drops</p></button>
+    <button class="quick-card" onclick="switchTab('policies')"><span class="qci">📋</span><h3>Policies</h3><p>Power outage, free speech, FAQs</p></button>
+    <button class="quick-card" onclick="switchTab('contacts')"><span class="qci">📞</span><h3>Contacts</h3><p>Staff, numbers, emergency</p></button>
+    <button class="quick-card quick-card-accent" onclick="switchTab('quiz')"><span class="qci">🧠</span><h3>Quiz Myself</h3><p>Test your Pro Shop knowledge</p></button>
+  </div>
+
+  <h2 class="sec-title">Key Reminders</h2>
+  <div class="alert alert-gold"><span class="ai">⚠️</span><div><strong>Always confirm identity.</strong> Verbally say the participant's name every time their Fusion page appears.</div></div>
+  <div class="alert alert-green"><span class="ai">✅</span><div><strong>Equipment due 15 min before closing.</strong> Remind every participant at check-out — 11:45pm weekdays, 9:45pm weekends.</div></div>
+  <div class="alert alert-red"><span class="ai">🚨</span><div><strong>Always EXIT Fusion — never Sign Out.</strong> "Sign Out" prevents the computer from updating Fusion information.</div></div>
+  <div class="alert alert-blue"><span class="ai">🔒</span><div><strong>Bolt cutters require in-person training before use.</strong> Do not operate without completing training and signing the form.</div></div>
+</section>
+
+<!-- ══════════ FUSION ══════════ -->
+<section class="section" id="tab-fusion">
+  <h2 class="sec-title">💻 Fusion</h2>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-red">🔐</div><h3>Login & Exit</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">🚨</span><div><strong>Always EXIT — never Sign Out.</strong></div></div>
+        <ul class="blist">
+          <li>Log in using <strong>External Login</strong> with Cal Poly Portal credentials</li>
+          <li>At end of shift, always select <strong>"Exit"</strong> from Fusion</li>
+          <li>Lock the computer whenever you leave it unattended</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">📋</div><h3>Setting Up the "Out" Page</h3></div>
+      <div class="card-body">
+        <ol class="steps">
+          <li><span>Click <strong>"Manage"</strong> in top right, select <strong>"Out"</strong></span></li>
+          <li><span>Drag <strong>"Item"</strong> to the top left corner</span></li>
+          <li><span>Hover over <strong>"Facility"</strong> → click icon → select <strong>"Pro Shop"</strong><br><em style="font-size:12px;color:var(--muted-fg);">If no items show: Filter Rules → Equals → "Pro Shop"</em></span></li>
+          <li><span>Click <strong>"Serial #"</strong> to sort numerically</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">📤</div><h3>Checking Out Equipment</h3></div>
+      <div class="card-body">
+        <div class="alert alert-gold"><span class="ai">📌</span><div>Day use only. Due 15 min before closing. One item at a time — racquets in pairs.</div></div>
+        <ol class="steps">
+          <li><span>Have participant scan their <strong>hand key/barcode</strong>. <strong>Verbally confirm</strong> it's the correct person.<br><em style="font-size:12px;color:var(--muted-fg);">Guests: use the paper Guest Equipment Check-Out sheet.</em></span></li>
+          <li><span>Go to <strong>"Manage"</strong> tab to see what's currently checked out to them</span></li>
+          <li><span>Grab the equipment (e.g. IDBB-23) and <strong>select its picture</strong> on the Check In/Out page</span></li>
+          <li><span>Select the <strong>item number</strong> → select <strong>"Today"</strong></span></li>
+          <li><span><strong>Say their name and item number</strong> back and remind them of the due time</span></li>
+          <li><span>For <strong>racquets</strong>: also fill out the <strong>Racquet Liability Form</strong></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">📥</div><h3>Checking In Equipment</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">🚨</span><div>Inspect for damage <strong>immediately</strong> upon return. Charge before checking in.</div></div>
+        <ol class="steps">
+          <li><span>Inspect for damage — if damaged, follow Damaged Equipment procedure first</span></li>
+          <li><span>Click the <strong>"Out" section</strong> in Fusion</span></li>
+          <li><span>Click <strong>dropdown arrow</strong> for the item's category</span></li>
+          <li><span>Select <strong>white space to the right</strong> of the item number</span></li>
+          <li><span>Click <strong>"Check in Selected Items"</strong> → <strong>"Yes"</strong><br><em style="font-size:12px;color:var(--muted-fg);">Hold Ctrl for multiple items at once</em></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-purple">🛒</div><h3>Making Sales</h3></div>
+      <div class="card-body">
+        <div class="alert alert-gold"><span class="ai">📌</span><div>No refunds on resale items. Card only — no cash.</div></div>
+        <ol class="steps">
+          <li><span>Click <strong>"Sales"</strong> → scan barcode or type name → confirm identity</span></li>
+          <li><span>Search for the item in the <strong>search bar</strong></span></li>
+          <li><span>Click <strong>"Check Out"</strong> in the upper left</span></li>
+          <li><span><strong>Ask what card type</strong> they're using and select the matching option:<br><span style="color:var(--muted-fg);font-size:12px;">Visa · Mastercard · American Express · Discover</span></span></li>
+          <li><span>Click <strong>"Complete"</strong> — participant inserts/taps card and signs</span></li>
+          <li><span>Ask how they'd like their receipt — emailed, printed, or none</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">🔄</div><h3>Reprinting a Receipt</h3></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted-fg);margin-bottom:12px;">No re-signature needed — they already signed on the card swiper.</p>
+        <ol class="steps">
+          <li><span>Go to <strong>Sales</strong></span></li>
+          <li><span>Click <strong>Order</strong></span></li>
+          <li><span>Select the transaction from the list</span></li>
+          <li><span>Click <strong>"Reprint Receipt"</strong> on the right side</span></li>
+          <li><span>Save receipt for documentation</span></li>
+        </ol>
+        <div class="alert alert-blue" style="margin-top:12px;"><span class="ai">📞</span><div>Questions? Call <strong>Davia Rusco</strong> — press the button next to her name on the phone.</div></div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-green">📦</div><h3>Inventory — Putting Equipment In/Out of Circulation</h3></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <p class="sub-head">➕ Back Into Circulation</p>
+            <ol class="steps">
+              <li><span>Search for the equipment type in the top left box</span></li>
+              <li><span>Find first row in <strong>"In Circulation"</strong> showing <strong>"No"</strong></span></li>
+              <li><span>Click the blue highlighted number</span></li>
+              <li><span>Switch to <strong>"YES"</strong> and press Save</span></li>
+            </ol>
+            <div class="alert alert-gold" style="margin-top:10px;"><span class="ai">⚠️</span><div>If you see <strong>"Check In Now"</strong>, the item is checked out — pick a different number.</div></div>
+          </div>
+          <div>
+            <p class="sub-head">➖ Taking Out of Circulation</p>
+            <ol class="steps">
+              <li><span>Check equipment out to any account</span></li>
+              <li><span>Press the <strong>wrench button</strong> under the equipment picture</span></li>
+              <li><span>"In Circulation" auto-sets to <strong>"No"</strong></span></li>
+              <li><span>Leave "Check In Now" as "Yes" and press <strong>Save</strong></span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ RENTALS ══════════ -->
+<section class="section" id="tab-rentals">
+  <h2 class="sec-title">🎾 Rentals & Equipment</h2>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-red">⚠️</div><h3>Damaged Equipment</h3></div>
+      <div class="card-body">
+        <p class="sub-head">Chargeable</p>
+        <ul class="blist"><li>Bent racquet frames, torn or popped balls, lost pieces</li></ul>
+        <p class="sub-head">NOT chargeable</p>
+        <ul class="blist"><li>Broken strings, misshapen or worn-out equipment</li></ul>
+        <p class="sub-head">If damaged by participant</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Fill out <strong>Damaged Equipment form</strong> and charge the replacement fee</span></li>
+          <li><span>Staple receipt to form, tape to equipment</span></li>
+          <li><span>Place in the <strong>back cage</strong>, damaged section</span></li>
+        </ol>
+        <p class="sub-head">If NOT chargeable</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Fill out form, <strong>cross out</strong> all fee areas. Describe the damage.</span></li>
+          <li><span>Tape form to equipment, place in back cage</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">🥊</div><h3>Hand Wraps</h3></div>
+      <div class="card-body">
+        <div class="alert alert-gold"><span class="ai">📌</span><div>Hand wraps are <strong>for sale only</strong> — no longer rented. Gloves or wraps <strong>required</strong> for the heavy bag. QR codes posted by the bag.</div></div>
+        <p class="sub-head">Selling Hand Wraps</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Process as a regular sale through <strong>Sales</strong> in Fusion</span></li>
+          <li><span>Search "hand wraps" in the item search bar</span></li>
+          <li><span>Complete by card — no cash accepted</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-green">🏸</div><h3>Racquetball, Squash & Wallyball Courts</h3></div>
+      <div class="card-body">
+        <div class="alert alert-blue"><span class="ai">💻</span><div>Court reservations are <strong>online only</strong> at <strong>asi.calpoly.edu</strong> — the Pro Shop no longer handles bookings.</div></div>
+        <ul class="blist">
+          <li>Reserve up to <strong>one day in advance</strong>, at least <strong>1 hour ahead</strong></li>
+          <li>Racquetball & Wallyball: courts <strong>1–4 and 6</strong> (when classes not in session)</li>
+          <li>Squash: court <strong>6</strong> (when classes not in session)</li>
+          <li><strong>Court 5</strong> is always first-come, first-served</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-purple">🧺</div><h3>Washer/Dryer — Washing Towels</h3></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <p class="sub-head">Washer (Milnor)</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Press <strong>black lock button</strong> beneath Milnor logo, push lever to open</span></li>
+              <li><span>Load towels — if a basketball wouldn't fit, too many</span></li>
+              <li><span>Confirm formula on red display (left) = <strong>"1"</strong></span></li>
+              <li><span>Confirm wash cycle on LED display = <strong>"1"</strong></span></li>
+              <li><span>Press <strong>"1" button</strong>. Return when it beeps.</span></li>
+              <li><span>Transfer to <strong>blue bin</strong> — bin stays in laundry zone</span></li>
+            </ol>
+          </div>
+          <div>
+            <p class="sub-head">Dryer</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span><strong>Empty lint tray before AND after every cycle</strong></span></li>
+              <li><span>Load towels, press <strong>"A"</strong> — dryer handles the rest</span></li>
+            </ol>
+            <div class="alert alert-green" style="margin-top:12px;"><span class="ai">✅</span><div>Once dry, <strong>roll and stack</strong> clean towels on the countertop.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ LOCKS ══════════ -->
+<section class="section" id="tab-locks">
+  <h2 class="sec-title">🔐 Locks & Lockers</h2>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">🔑</div><h3>Rental Lock Procedure</h3></div>
+      <div class="card-body">
+        <ol class="steps">
+          <li><span>Scan barcode and check out a <strong>"Rental Lock"</strong> in Fusion</span></li>
+          <li><span>Note the <strong>number on top</strong>, find the lanyard with the same number</span></li>
+          <li><span>Give participant both the <strong>lock and key on the numbered lanyard</strong></span></li>
+          <li><span>Remind them: due <strong>15 min before close</strong></span></li>
+        </ol>
+        <p class="sub-head">If the Key Is Lost</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Verify ID against who the lock is checked out to in Fusion — must match</span></li>
+          <li><span>Escort to lock. Ask them to <strong>describe locker contents</strong>.</span></li>
+          <li><span>If contents match: take lock out of circulation, note it needs a new key</span></li>
+          <li><span>If contents don't match: relock and contact <strong>Student Manager/Coordinator</strong></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">✂️</div><h3>Day Use Lock Cutting — Own Lock</h3></div>
+      <div class="card-body">
+        <ol class="steps">
+          <li><span>Have participant fill out the <strong>"Day Use Lock Cutting Form"</strong></span></li>
+          <li><span>Inform them: <strong>replacement lock must be purchased</strong> if it's not theirs</span></li>
+          <li><span>Radio <strong>Facility Supervisor</strong> to escort to locker and cut the lock</span></li>
+          <li><span>Verify locker contents <strong>match the form</strong></span></li>
+          <li><span>File form in the <strong>white Day Use Lock Cutting binder</strong></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-red">✂️</div><h3>Day Use Lock Cutting — Someone Else's Lock</h3></div>
+      <div class="card-body">
+        <ol class="steps">
+          <li><span>Inform participant a <strong>replacement lock must be purchased</strong> first</span></li>
+          <li><span>Fill out form and purchase replacement — match the color</span></li>
+          <li><span><strong>Fac Sup</strong> cuts lock, retrieves items, places <strong>ASI boot and sign</strong> on locker</span></li>
+          <li><span>File form in the <strong>white Day Use Lock Cutting binder</strong></span></li>
+          <li><span>If items unclaimed at end of night → <strong>log as Abandoned Items</strong></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-red">⚡</div><h3>Bolt Cutter Safety & Operation</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">🚨</span><div><strong>TRAINING REQUIRED BEFORE USE.</strong> Complete in-person training and sign the training form.</div></div>
+        <div class="two-col">
+          <div>
+            <p class="sub-head">Required PPE</p>
+            <ul class="blist" style="margin-top:8px;"><li>Safety glasses / eye protection</li><li>Gloves</li></ul>
+          </div>
+          <div>
+            <p class="sub-head">Procedure</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Retrieve from <strong>Front Desk Control Room</strong></span></li>
+              <li><span>Put on <strong>safety glasses and gloves</strong></span></li>
+              <li><span>Hold lock away from locker using <strong>channel locks</strong></span></li>
+              <li><span>Position teeth on the <strong>shackle</strong>. Pull trigger to lightly clamp.</span></li>
+              <li><span><strong>NEVER put fingers near the teeth</strong></span></li>
+              <li><span>Pull trigger until lock is cut. Twist with channel locks if needed.</span></li>
+              <li><span>Remove lock. Dispose in <strong>abandoned items cabinet</strong>.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FEES & LOST ══════════ -->
+<section class="section" id="tab-lostfound">
+  <h2 class="sec-title">📦 Fees, Lost & Abandoned Items</h2>
+  <div class="alert alert-blue" style="margin-bottom:16px;"><span class="ai">ℹ️</span><div>Two fee types: <strong>Late Fees</strong> (openers, before 11am) and <strong>Pick-Up Fees</strong> (closers, last 15 min). Both must be paid before a participant can check out again.</div></div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">🌅</div><h3>Late Fee — Opener</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">⏰</span><div>Must be attached <strong>before 11am</strong> — automated emails only trigger once the fee is in Fusion.</div></div>
+        <p class="sub-head">Procedure</p>
+        <ol class="steps">
+          <li><span>Review all <strong>1-day overdue</strong> equipment in Fusion during opening</span></li>
+          <li><span><strong>Look around the Pro Shop</strong> — check if it was returned without being checked in</span></li>
+          <li><span>If found: check it in normally. No fee needed.</span></li>
+          <li><span>If not found: attach a <strong>Late Fee</strong> in Fusion. Leave item checked out until physically returned.</span></li>
+          <li><span>Complete <strong>before 11am</strong> to trigger the automated email</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-red">🌙</div><h3>Pick-Up Fee — Closer</h3></div>
+      <div class="card-body">
+        <div class="alert alert-gold"><span class="ai">📌</span><div>Equipment due: <strong>11:45pm weekdays / 9:45pm weekends</strong>.</div></div>
+        <p class="sub-head">Procedure</p>
+        <ol class="steps">
+          <li><span>15 min before close, collect all outstanding equipment</span></li>
+          <li><span><strong>Check the item in</strong> in Fusion — it comes off their account</span></li>
+          <li><span>Attach a <strong>Pick-Up Fee</strong> to their account</span></li>
+          <li><span>Fee remains until paid — they <strong>cannot check out</strong> until cleared</span></li>
+        </ol>
+        <div class="alert alert-red" style="margin-top:10px;"><span class="ai">🚫</span><div>Unlike Late Fees, the equipment <strong>IS checked in</strong>. Only the fee stays.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">💳</div><h3>Paying Fees</h3></div>
+      <div class="card-body">
+        <div class="code-block"><strong>Sales</strong> → Pro Shop → [Fee Type] → Checkout → [Card Type] → <strong>Complete</strong></div>
+        <ol class="steps">
+          <li><span>Go to <strong>Sales</strong> in Fusion, pull up the participant's account</span></li>
+          <li><span>Locate the fee under <strong>Pro Shop</strong> and select it</span></li>
+          <li><span>Click <strong>Checkout</strong>, select correct <strong>card type</strong>, click <strong>Complete</strong></span></li>
+          <li><span>Fee removed — participant may check out equipment again</span></li>
+        </ol>
+        <div class="alert alert-gold" style="margin-top:10px;"><span class="ai">⚠️</span><div>After two unanswered contacts → Student Manager → Supervisor → possible suspension.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">🚫</div><h3>Blocking Checkout</h3></div>
+      <div class="card-body">
+        <ul class="blist">
+          <li>Fusion shows the outstanding fee when participant tries to check out</li>
+          <li>Direct them to pay the fee first — no exceptions</li>
+          <li>Do not override or skip past the fee</li>
+          <li>If disputed: direct to supervisor, do not remove fees yourself</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-red">🎒</div><h3>Abandoned Items (After Lock Cut at Closing)</h3></div>
+      <div class="card-body">
+        <div class="three-col">
+          <div>
+            <p class="sub-head">When a Lock Is Cut at Closing</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Place all items in a <strong>plastic bag</strong></span></li>
+              <li><span>Fill out <strong>ALL fields</strong> of the Abandoned Items Documentation Form — color, size, contents in detail</span></li>
+              <li><span>Check last ID # in binder, label bag with <strong>next consecutive number</strong></span></li>
+              <li><span>Place form in <strong>numerical order</strong> in the binder</span></li>
+              <li><span>Label bag with <strong>blue tape</strong> + ID #</span></li>
+              <li><span>Place in <strong>Abandoned Items locker before leaving</strong> (Fac Sup must unlock)</span></li>
+            </ol>
+          </div>
+          <div>
+            <p class="sub-head">Participant Claims Items</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Ask them to <strong>describe items in detail</strong> first</span></li>
+              <li><span>Check binder for a match</span></li>
+              <li><span>If matched: fill out <strong>ALL fields</strong> of the bottom portion</span></li>
+              <li><span>Place in <strong>"picked up" section</strong> numerically</span></li>
+            </ol>
+            <div class="alert alert-gold" style="margin-top:10px;"><span class="ai">📅</span><div>Items remain at Pro Shop for <strong>7 days</strong>.</div></div>
+          </div>
+          <div>
+            <p class="sub-head">After 7 Days</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Pull forms 7+ days old, match bags by ID #</span></li>
+              <li><span>Sort: <strong>valuables / non-valuables / trash</strong></span></li>
+              <li><span>Valuables → valuables drawer</span></li>
+              <li><span>Non-Valuables → top shelf → Goodwill</span></li>
+              <li><span>Trash → throw away</span></li>
+              <li><span>Forms → <strong>"Completed Forms" binder</strong></span></li>
+            </ol>
+            <div class="alert alert-blue" style="margin-top:10px;"><span class="ai">🏢</span><div>Picked up by <strong>University Facility Services — Building 70</strong>.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PAYMENTS ══════════ -->
+<section class="section" id="tab-cash">
+  <h2 class="sec-title">💳 Payments</h2>
+  <div class="alert alert-red" style="margin-bottom:16px;"><span class="ai">🚨</span><div><strong>The Pro Shop does not accept cash.</strong> All transactions are by card only. Never share your login — you are responsible for every transaction on it.</div></div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">💳</div><h3>Credit/Debit Cards</h3></div>
+      <div class="card-body">
+        <ul class="blist">
+          <li>In-person only — <strong>never accept card numbers via phone, fax, or email</strong></li>
+          <li><strong>Never touch the customer's card</strong> — they keep possession throughout</li>
+          <li>Verify photo ID matches the card name before processing</li>
+          <li><strong>Ask what card type</strong> they're using and select the correct option in Fusion (Visa, Mastercard, American Express, Discover)</li>
+          <li>Customer inserts or taps card and signs on the payment device</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">💰</div><h3>Found Cash & Security</h3></div>
+      <div class="card-body">
+        <ul class="blist">
+          <li>Cash found anywhere in the facility → bring to Pro Shop and log as lost and found</li>
+          <li>Report any suspected theft, fraud, or irregularity to your supervisor immediately</li>
+          <li>Lock the computer when leaving it unattended</li>
+          <li>Accounting conducts regular <strong>surprise audits</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ OPENING ══════════ -->
+<section class="section" id="tab-opening">
+  <h2 class="sec-title">🔑 Opening Checklist</h2>
+  <div class="alert alert-green" style="margin-bottom:16px;"><span class="ai">💡</span><div>Tap each item to check it off. Hit <strong>Reset All</strong> to clear for the next shift.</div></div>
+  <div class="cards-grid">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header">
+        <div class="card-icon ci-green">🔑</div>
+        <h3>Opening Checklist</h3>
+        <span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-muted);border:1px solid var(--amber-border);padding:2px 8px;border-radius:99px;">Tuesday: also wash/dry ASI Jackets</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+          <ul class="checklist" id="open-1">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clock in, ensure name tag is visible and dressed in proper work attire</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Turn on Pro Shop lights, computers and radio (channel #5), and turn on TV</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Gather all rental equipment and both tablets (and chargers) from membership's desk</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Gather all Lost and Found items from front membership and update excel</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log in to Fusion and set up checked out page</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Assign Late Fees to all 1-day overdue equipment (check Teams for special cases)</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Fill ball bin with basketballs from the basketball holder</span></li>
+          </ul>
+          <ul class="checklist" id="open-2">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Open up Teams and review for important updates, mark reviewed posts as read</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check binders to make sure all forms are stocked for the day. Display racquet check out form.</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Restock towels at front desk and gather dirty towels, complete laundering responsibilities (as needed)</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check for flat balls and place in damaged equipment bin if needed</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span><strong>Exit</strong> out of Fusion account</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Inform the incoming Pro Shopper of any important information (i.e. laundry, etc)</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clock-out, make any necessary comments or updates. Approve timesheet (if needed)</span></li>
+          </ul>
+        </div>
+        <button class="reset-btn" onclick="resetChecklist('open-1');resetChecklist('open-2');updateBadge()">↺ Reset All</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ MID-DAY ══════════ -->
+<section class="section" id="tab-midday">
+  <h2 class="sec-title">☀️ Mid-Day Checklist</h2>
+  <div class="alert alert-green" style="margin-bottom:16px;"><span class="ai">💡</span><div>Tap each item to check it off. Hit <strong>Reset All</strong> to clear for the next shift.</div></div>
+  <div class="cards-grid">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-gold">☀️</div><h3>Mid-Day Checklist</h3></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+          <ul class="checklist" id="mid-1">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clock in, ensure name tag is visible and dressed in proper work attire</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check in with Pro Shop Assistant ending their shift — any issues or tasks to be aware of</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log in to your own Fusion account and set up checked out page</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Open up Teams and review for important updates, mark reviewed posts as read</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clean countertops</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check towels and hand wraps and complete laundering responsibilities (as needed)</span></li>
+          </ul>
+          <ul class="checklist" id="mid-2">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log found items as they are turned in to Pro Shop</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check binders to make sure all forms are stocked, contact manager if low</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check psi of all balls and inflate/deflate</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Exit out of Fusion account</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Inform the incoming Pro Shopper of any important information</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clock-out, make any necessary comments. Approve timesheet (if needed)</span></li>
+          </ul>
+        </div>
+        <button class="reset-btn" onclick="resetChecklist('mid-1');resetChecklist('mid-2');updateBadge()">↺ Reset All</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CLOSING ══════════ -->
+<section class="section" id="tab-closing">
+  <h2 class="sec-title">🔒 Closing Checklist</h2>
+  <div class="alert alert-green" style="margin-bottom:16px;"><span class="ai">💡</span><div>Tap each item to check it off. Hit <strong>Reset All</strong> to clear for the next shift.</div></div>
+  <div class="cards-grid">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header">
+        <div class="card-icon ci-red">🔒</div>
+        <h3>Closing Checklist</h3>
+        <span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-muted);border:1px solid var(--amber-border);padding:2px 8px;border-radius:99px;">Sunday: bag all Lost &amp; Found items over 1 week old</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+          <ul class="checklist" id="close-1">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Clock in, ensure name tag is visible and dressed in proper work attire</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check in with person ending their shift — any issues or tasks to be aware of</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log in to your own Fusion account and set up checked out page</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Open up Teams and review for important updates — <strong>Mark as read</strong></span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Check towels and complete laundering responsibilities (as needed)</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log found items in excel as they are turned in to Pro Shop</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Inform participants checking out that equipment is due 15 min before closing or there is a $5 Pick-Up Fee</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>15 minutes before closing, collect all equipment. Assign a Pick-Up Fee to all equipment left out</span></li>
+          </ul>
+          <ul class="checklist" id="close-2">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Bring portable equipment racks to front membership and restock towel bins; <strong>Display Pro Shop hours sign on desk</strong></span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Move <strong>both tablets and chargers</strong> to the Control Room — plug in on table to the <strong>LEFT</strong></span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Restock front desk's towels and empty dirty towel bin</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>When facility closes, perform "abandoned items" procedures</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Log off Fusion, close all programs; <strong>Lock drawers and lock keys into Lockbox</strong></span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Radio Fac Sups when you finish all tasks, ask if they need any help</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Turn off all Pro Shop lights including under-counter and LEDs, clock-out, <strong>close door closest to Kronos Timekeeper</strong>. Approve timesheet.</span></li>
+          </ul>
+        </div>
+        <button class="reset-btn" onclick="resetChecklist('close-1');resetChecklist('close-2');updateBadge()">↺ Reset All</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">📝</div><h3>Shift Handoff Notes</h3></div>
+      <div class="card-body">
+        <ul style="list-style:none;font-size:13px;color:var(--fg-3);line-height:2.2;">
+          <li style="padding:3px 0;">📌 Equipment damaged, tagged, or taken out of circulation</li>
+          <li style="padding:3px 0;">📌 Outstanding rentals not returned (names and items)</li>
+          <li style="padding:3px 0;">📌 Late items filed — what's in the late bin</li>
+          <li style="padding:3px 0;">📌 Abandoned item bags filed (ID numbers)</li>
+          <li style="padding:3px 0;">📌 Laundry status (towels in washer/dryer)</li>
+          <li style="padding:3px 0;">📌 Anything else the next person needs to know</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SCHEDULING ══════════ -->
+<section class="section" id="tab-scheduling">
+  <h2 class="sec-title">📅 Scheduling — When to Work</h2>
+  <div class="alert alert-blue" style="margin-bottom:16px;"><span class="ai">📱</span><div><strong>When to Work (W2W)</strong> is the platform for all schedules and shift trades. Full quarter schedules posted during the <strong>second week of instruction</strong>.</div></div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-gold">🔄</div><h3>Trade Board Rules</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">🚨</span><div>All trades and drops <strong>must</strong> go through the trade board. Final only after <strong>approval</strong> and change appears on schedule.</div></div>
+        <ul class="blist">
+          <li>If you arrange a trade and the person doesn't show, <strong>you are still accountable</strong></li>
+          <li>If you miss an approved pickup because you didn't check W2W, <strong>you are still accountable</strong></li>
+        </ul>
+        <p class="sub-head" style="margin-top:14px;">Trade Board Colors</p>
+        <table class="info-table" style="margin-top:8px;">
+          <thead><tr><th>Color</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>🟣 Purple</td><td>Drop or trade — pick it up or offer your shift</td></tr>
+            <tr><td>🟢 Green</td><td>Trade only — you must offer one of your shifts</td></tr>
+            <tr><td>🩵 Teal</td><td>Drop only — simply pick it up</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">📤</div><h3>Posting to Trade Board</h3></div>
+      <div class="card-body">
+        <p class="sub-head">From Schedule View</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Click on the shift → "Add to Trade Board" → specify trade or drop</span></li>
+          <li><span>Inform the person picking it up that it's posted</span></li>
+          <li><span>Await student manager approval</span></li>
+        </ol>
+        <p class="sub-head" style="margin-top:14px;">From Trade Board View</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Click <strong>"Trade My Shifts"</strong> — your shifts appear</span></li>
+          <li><span>Choose which shifts to trade or drop</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">📥</div><h3>Picking Up / Trading a Shift</h3></div>
+      <div class="card-body">
+        <p class="sub-head">From Schedule View</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Click the <strong>blue arrows</strong> next to the shift → pick up or trade</span></li>
+          <li><span>Await student manager approval</span></li>
+        </ol>
+        <p class="sub-head" style="margin-top:14px;">From Trade Board View</p>
+        <ol class="steps" style="margin-top:8px;">
+          <li><span>Find an open shift, select it — your shifts appear as options</span></li>
+          <li><span>If trading, offer your shift — they can accept or reject</span></li>
+          <li><span>Confirm the change shows on your W2W schedule after approval</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ POLICIES ══════════ -->
+<section class="section" id="tab-policies">
+  <h2 class="sec-title">📋 Policies & FAQs</h2>
+  <div class="cards-grid">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-red">⚡</div><h3>Power Outage Protocol</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red" style="margin-bottom:14px;"><span class="ai">🚨</span><div>Contact a Fac Sup immediately. Red Fac Sup calls Student Manager, Facilities (<strong>806-756-1111</strong>), and Coordinator.</div></div>
+        <div class="three-col">
+          <div>
+            <p class="sub-head">Pro Shop</p>
+            <ul class="blist" style="margin-top:8px;"><li>Manual equipment check-out only</li><li>No sales unless <strong>exact cash</strong> is presented</li><li>Ask Fac Sup for iPad if class rosters needed</li></ul>
+          </div>
+          <div>
+            <p class="sub-head">Pool</p>
+            <ul class="blist" style="margin-top:8px;"><li>Stays open for <strong>1 hour</strong> after power goes out</li><li>Begin shutdown after 45 minutes</li><li>If dark outside: closes immediately</li></ul>
+          </div>
+          <div>
+            <p class="sub-head">General</p>
+            <ul class="blist" style="margin-top:8px;"><li>Manual waiver at turnstiles, no membership sales</li><li>Open Mecca shades for maximum light</li><li>Shut down any area that gets too dark</li><li>UPD: (805) 756-2281 if Facilities closed</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-blue">🗣️</div><h3>Free Speech & ASI Expectations</h3></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--fg-3);line-height:1.7;margin-bottom:14px;">ASI supports free speech and cannot limit legally protected expression. Physical threats or incitement to violence may fall outside First Amendment protection.</p>
+        <ol class="steps">
+          <li><span><strong>Do not confirm or deny agreement</strong> with a participant's opinion</span></li>
+          <li><span>If needed, share the ASI values statement about inclusion and respect</span></li>
+          <li><span><strong>Avoid instigating dialogue</strong> around contentious situations — contact supervisor if it escalates</span></li>
+          <li><span>Direct anyone wanting to report to the <strong>Cal Poly Bias Incident Reporting Process</strong> at deanofstudents.calpoly.edu/content/BIRT</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <h2 class="sec-title" style="margin-top:8px;">Common Questions</h2>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">Who is eligible to rent equipment?<div class="accordion-arrow">▼</div></button><div class="accordion-body">Current Cal Poly students, faculty, and staff with a valid hand key/barcode. Guests use the paper Guest Equipment Check-Out sheet.</div></div>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">What's the difference between a Late Fee and a Pick-Up Fee?<div class="accordion-arrow">▼</div></button><div class="accordion-body"><strong>Late Fee:</strong> applied by the opener when equipment is 1+ day overdue and not found in the Pro Shop. Equipment stays checked out until physically returned. Must be attached before 11am to trigger the automated email.<br><br><strong>Pick-Up Fee:</strong> applied by the closer when equipment is returned within 15 minutes of closing (11:45pm weekdays, 9:45pm weekends). Equipment is checked in immediately — only the fee stays.</div></div>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">A customer is disputing a charge — what do I do?<div class="accordion-arrow">▼</div></button><div class="accordion-body">Stay calm. Do not process refunds or reverse charges yourself. Get their name and contact info, let them know a supervisor will follow up, and notify your supervisor immediately.</div></div>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">What damage is chargeable vs. normal wear?<div class="accordion-arrow">▼</div></button><div class="accordion-body">Chargeable: bent racquet frames, torn or popped balls, lost pieces. NOT chargeable: broken strings, misshapen or worn-out equipment. When in doubt, fill out the Damaged Equipment form, tag it, and let a supervisor decide.</div></div>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">What do I do if someone is being disruptive or aggressive?<div class="accordion-arrow">▼</div></button><div class="accordion-body">Do not engage or escalate. Calmly say you'll get a supervisor, then contact them immediately. If there's any threat to safety, call UPD at 6-2281. You are never expected to handle these situations alone.</div></div>
+  <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)">Can participants check out more than one item?<div class="accordion-arrow">▼</div></button><div class="accordion-body">Generally one item at a time. Exception: racquets, which can be checked out in pairs.</div></div>
+</section>
+
+<!-- ══════════ CONTACTS ══════════ -->
+<section class="section" id="tab-contacts">
+  <h2 class="sec-title">📞 Contacts & Phone Guide</h2>
+  <div class="cards-grid" style="margin-bottom:20px;">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-header"><div class="card-icon ci-blue">📱</div><h3>Phone Procedures</h3></div>
+      <div class="card-body">
+        <div class="three-col">
+          <div>
+            <p class="sub-head">Transferring a Call</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Put call on <strong>HOLD</strong> by pressing the lighted line</span></li>
+              <li><span>Press <strong>Inquiry</strong> and enter new extension (6-xxxx format)</span></li>
+              <li><span>Explain caller's needs, press <strong>Transfer</strong>, hang up when red light goes out</span></li>
+            </ol>
+          </div>
+          <div>
+            <p class="sub-head">Retrieving Voicemail</p>
+            <ol class="steps" style="margin-top:8px;">
+              <li><span>Press flashing <strong>"Message Waiting"</strong> button</span></li>
+              <li><span>ADA Computer: code <strong>66300</strong> / Pillar: code <strong>61300</strong></span></li>
+              <li><span>Take notes on new messages<br><em style="font-size:12px;color:var(--muted-fg);">"5" to save · "4" to delete</em></span></li>
+            </ol>
+          </div>
+          <div>
+            <p class="sub-head">Dialing On/Off Campus</p>
+            <ul class="blist" style="margin-top:8px;">
+              <li><strong>On-campus:</strong> drop "75", dial <strong>6-xxxx</strong><br><em style="font-size:12px;color:var(--muted-fg);">e.g. Nancy's office = 6-7007</em></li>
+              <li><strong>Off-campus:</strong> dial <strong>7</strong> for outside line</li>
+            </ul>
+            <div class="alert alert-blue" style="margin-top:10px;"><span class="ai">📧</span><div><strong>cpreccenter-memberships@calpoly.edu</strong></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h2 class="sec-title">Recreation Center Staff</h2>
+  <div class="cards-grid" style="margin-bottom:20px;">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-body" style="padding:0;">
+        <table class="info-table">
+          <thead><tr><th>Name</th><th>Ext.</th><th>Email</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr class="row-amber"><td>Nancy Clark</td><td>6-7007 · cell 805-710-0958</td><td>naclark@calpoly.edu</td><td>Assistant Director – Memberships, Personal Training/Wellness</td></tr>
+            <tr><td>Ron Skamfer</td><td>6-1263</td><td>rskamfer@calpoly.edu</td><td>Director – Facility Operations</td></tr>
+            <tr><td>Robyn Wallman</td><td>6-5847</td><td>rwallman@calpoly.edu</td><td>Director – Recreational Sports</td></tr>
+            <tr><td>Jill Baxter</td><td>6-6485</td><td>jlbaxter@calpoly.edu</td><td>Assistant Director – Facility Operations</td></tr>
+            <tr><td>Roberto Espinoza</td><td>6-1194</td><td>rjespino@calpoly.edu</td><td>Coordinator – Facility Operations</td></tr>
+            <tr><td>Liz Sequeira</td><td>6-5844</td><td>elsequei@calpoly.edu</td><td>Poly Escapes</td></tr>
+            <tr class="row-accent"><td>Keegan Draper</td><td>6-7546</td><td>kldraper@calpoly.edu</td><td><strong>Coordinator – IM, Pro Shop, Informal Rec</strong></td></tr>
+            <tr><td>Larry Zubrin</td><td>6-5842</td><td>lzubrin@calpoly.edu</td><td>Coordinator – Aquatics</td></tr>
+            <tr><td>Sierra Sims</td><td>6-7501</td><td>sjsims@calpoly.edu</td><td>Interim Asst Coordinator – Facility/Field Sups</td></tr>
+            <tr><td>Eric Alexander</td><td>6-1789</td><td>ealexand@calpoly.edu</td><td>Assistant Coordinator – Fitness</td></tr>
+            <tr><td>Davia Rusco</td><td>6-5859</td><td>drusco@calpoly.edu</td><td>Admin Assistant</td></tr>
+            <tr class="row-amber"><td>Kamryn Kasper</td><td>6-7534 · cell 951-907-2826</td><td>kjkasper@calpoly.edu</td><td><strong>Stu Mgr – Memberships</strong></td></tr>
+            <tr class="row-amber"><td>Ethan Bernhardt</td><td>6-7534 · cell 503-332-7118</td><td>esbernha@calpoly.edu</td><td><strong>Stu Mgr – Pro Shop</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <h2 class="sec-title">Key Numbers</h2>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-green">🏢</div><h3>Recreation Center</h3></div>
+      <div class="card-body" style="padding:0;">
+        <table class="info-table">
+          <thead><tr><th>Area</th><th>Number</th></tr></thead>
+          <tbody>
+            <tr><td>Pro Shop</td><td>6-5890</td></tr>
+            <tr><td>Lifeguard Office</td><td>6-6327</td></tr>
+            <tr><td>Poly Escapes</td><td>6-1287</td></tr>
+            <tr><td>Intramural Office</td><td>6-6044</td></tr>
+            <tr><td>Student Manager Office</td><td>6-7534</td></tr>
+            <tr><td>Membership Desk</td><td>6-1366</td></tr>
+            <tr><td>Rec Center Fac Sup</td><td>7-1-805-458-0712</td></tr>
+            <tr><td>Rec Center Bldg Services</td><td>7-1-805-305-4299</td></tr>
+            <tr><td>Field Sup Sports Complex</td><td>7-1-805-503-0200</td></tr>
+            <tr><td>Field Sup Doerr Field</td><td>7-1-805-540-0072</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-blue">📋</div><h3>Miscellaneous Numbers</h3></div>
+      <div class="card-body" style="padding:0;">
+        <table class="info-table">
+          <thead><tr><th>Department</th><th>Number</th></tr></thead>
+          <tbody>
+            <tr class="row-red"><td><strong>UPD (University Police)</strong></td><td><strong>6-2281</strong></td></tr>
+            <tr><td>CP ITS Help Desk</td><td>6-7000</td></tr>
+            <tr class="row-amber"><td>ASI IT After Hours (Anthony Colvard)</td><td>7-1-805-801-5286</td></tr>
+            <tr><td>ASI Marketing &amp; PR (Dora)</td><td>6-2211</td></tr>
+            <tr><td>UU Fac Sup Cell</td><td>7-1-805-503-9009</td></tr>
+            <tr><td>Health Services</td><td>6-1211</td></tr>
+            <tr><td>Alumni Association</td><td>6-2586</td></tr>
+            <tr><td>ASI Business Office</td><td>6-1281</td></tr>
+            <tr><td>ASI Children's Center</td><td>6-1267</td></tr>
+            <tr><td>Club Services</td><td>6-5807</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon ci-red">🚨</div><h3>Emergency Protocol</h3></div>
+      <div class="card-body">
+        <div class="alert alert-red"><span class="ai">🚨</span><div>Call <strong>911</strong> for any immediate threat. Call <strong>UPD at 6-2281</strong> for on-campus incidents.</div></div>
+        <ol class="steps">
+          <li><span><strong>Ensure safety first</strong> — yours and customers' before anything else</span></li>
+          <li><span>Call <strong>911</strong> for medical emergency, fire, or immediate threat</span></li>
+          <li><span>Call <strong>UPD at 6-2281</strong> (or 805-756-2281 from cell)</span></li>
+          <li><span>Notify your <strong>supervisor</strong> as soon as situation is handled</span></li>
+          <li><span>Document what happened, when, and who was involved</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ QUIZ ══════════ -->
+<section class="section" id="tab-quiz">
+  <div class="quiz-hero">
+    <h2>🧠 Quiz Myself</h2>
+    <p>10 random questions from the guide. Instant feedback on each answer. See how well you know your stuff.</p>
+    <button class="quiz-start-btn" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+  <div id="quiz-start-screen">
+    <div class="cards-grid">
+      <div class="card"><div class="card-header"><div class="card-icon ci-green">📚</div><h3>Topics Covered</h3></div><div class="card-body"><ul class="blist"><li>Fusion procedures & workflows</li><li>Equipment check-out & check-in rules</li><li>Late Fee vs Pick-Up Fee differences</li><li>Lock cutting & bolt cutter safety</li><li>Payment policies & card rules</li><li>Opening, Mid-Day & Closing tasks</li><li>Phone numbers & staff contacts</li></ul></div></div>
+      <div class="card"><div class="card-header"><div class="card-icon ci-gold">🏆</div><h3>Score Rankings</h3></div><div class="card-body"><ul class="blist"><li><strong>10/10</strong> — Pro Shop Legend 🏆</li><li><strong>8–9</strong> — Shift Supervisor Material ⭐</li><li><strong>6–7</strong> — Getting There 👍</li><li><strong>4–5</strong> — Review the guide 📖</li><li><strong>0–3</strong> — Start from the top 😅</li></ul></div></div>
+    </div>
+  </div>
+  <div id="quiz-container">
+    <div id="quiz-progress-bar-wrap"><div id="quiz-progress-bar" style="width:0%"></div></div>
+    <div id="quiz-q-area"></div>
+    <div id="quiz-results">
+      <div class="quiz-score-ring" id="quiz-score-ring"><span id="quiz-score-num">0/10</span></div>
+      <div class="quiz-rank" id="quiz-rank-text"></div>
+      <div class="quiz-score-label" id="quiz-score-label"></div>
+      <button class="quiz-retry-btn" onclick="startQuiz()">Try Again</button>
+      <button class="quiz-retry-btn primary" onclick="switchTab('home')">Back to Guide</button>
+    </div>
+  </div>
+</section>
+<!-- ══════════════ WHITEBOARD ══════════════ -->
+<section class="section" id="tab-whiteboard">
+  <h2 class="sec-title">🎨 Whiteboard</h2>
+  <div class="wb-outer">
+    <div class="wb-toolbar">
+      <button class="wb-btn active" id="wb-tool-brush" onclick="setWbTool('brush',this)">✏️ Brush</button>
+      <button class="wb-btn" id="wb-tool-line" onclick="setWbTool('line',this)">╱ Line</button>
+      <button class="wb-btn" id="wb-tool-rect" onclick="setWbTool('rect',this)">▭ Rect</button>
+      <button class="wb-btn" id="wb-tool-circle" onclick="setWbTool('circle',this)">○ Circle</button>
+      <button class="wb-btn" id="wb-tool-eraser" onclick="setWbTool('eraser',this)">⬜ Eraser</button>
+      <div class="wb-sep"></div>
+      <div class="wb-size-wrap">
+        <label>Size</label>
+        <input type="range" id="wb-size" min="1" max="60" value="6" oninput="updateWbSize()">
+        <div class="wb-size-preview" id="wb-size-preview"></div>
+      </div>
+      <div class="wb-sep"></div>
+      <div class="wb-size-wrap">
+        <label>Opacity</label>
+        <input type="range" id="wb-opacity" min="10" max="100" value="100" oninput="updateWbOpacity()">
+      </div>
+      <div class="wb-sep"></div>
+      <div class="wb-colors" id="wb-colors"></div>
+      <div class="wb-sep"></div>
+      <input type="color" id="wb-custom-color" value="#10b981" title="Custom color"
+        style="width:28px;height:28px;border:1px solid var(--border);border-radius:var(--r-sm);background:none;cursor:pointer;padding:2px;"
+        oninput="setWbCustomColor(this.value)">
+      <div class="wb-sep"></div>
+      <button class="wb-btn" onclick="wbUndo()">↩ Undo</button>
+      <button class="wb-btn danger" onclick="wbClear()">🗑 Clear</button>
+      <button class="wb-btn" onclick="wbDownload()" style="margin-left:auto;">⬇ Save File</button>
+    </div>
+    <div class="wb-canvas-wrap">
+      <canvas id="whiteboard-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Gallery Save Bar -->
+  <div class="gallery-save-bar" style="margin-top:16px;">
+    <span style="font-size:13px;font-weight:600;color:var(--fg-2);white-space:nowrap;">💾 Save to Gallery</span>
+    <input type="text" id="wb-gallery-title" placeholder="Drawing title…" maxlength="40">
+    <input type="text" id="wb-gallery-author" placeholder="Your name…" maxlength="30">
+    <button class="gallery-save-btn" onclick="wbSaveToGallery()">Save to Gallery</button>
+  </div>
+
+  <!-- Gallery -->
+  <h2 class="sec-title" style="margin-top:4px;">🖼️ Gallery</h2>
+  <div id="wb-gallery-area"></div>
+</section>
+
+<!-- ══════════ BRAIN BUILDER ══════════ -->
+<section class="section" id="tab-brain">
+  <h2 class="sec-title">🧠 Brain Builder</h2>
+  <div class="brain-outer">
+    <div class="brain-toolbar">
+      <button class="brain-btn active" id="brain-mode-add" onclick="setBrainMode('add',this)">＋ Add Neuron</button>
+      <button class="brain-btn" id="brain-mode-delete" onclick="setBrainMode('delete',this)">✕ Delete</button>
+      <div class="wb-sep"></div>
+      <button class="brain-btn amber" id="brain-pulse-btn" onclick="toggleBrainPulse(this)">⚡ Electrical Pulses</button>
+      <div class="wb-sep"></div>
+      <button class="brain-btn" onclick="resetBrainView()">⊕ Reset View</button>
+      <button class="brain-btn danger" onclick="clearBrain()" style="color:var(--muted-fg);">🗑 Clear</button>
+      <div class="brain-info">
+        <span id="brain-neuron-count">0 neurons</span>
+        <span>·</span>
+        <span id="brain-axon-count">0 connections</span>
+        <span>·</span>
+        <span style="color:var(--muted-fg);">drag to rotate · scroll to zoom</span>
+      </div>
+    </div>
+    <div class="brain-canvas-wrap">
+      <canvas id="brain-canvas"></canvas>
+      <div class="brain-hint" id="brain-hint">Click anywhere to place your first neuron</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Cal Poly Rec Center Pro Shop Staff Guide &nbsp;·&nbsp; For internal use only &nbsp;·&nbsp; Last updated <span id="footer-date"></span></footer>
+
+<script>
+// ── DATE ──
+const now=new Date();
+document.getElementById('header-date').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+document.getElementById('footer-date').textContent=now.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+// ── TABS ──
+function switchTab(tabId){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-drop-item').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-group').forEach(g=>{g.classList.remove('group-active');g.classList.remove('open');});
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const pt=document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
+  if(pt)pt.classList.add('active');
+  const di=document.querySelector(`.nav-drop-item[data-tab="${tabId}"]`);
+  if(di){di.classList.add('active');di.closest('.nav-group').classList.add('group-active');}
+  const sec=document.getElementById(`tab-${tabId}`);
+  if(sec)sec.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelector('.nav-tab[data-tab="home"]').addEventListener('click',()=>switchTab('home'));
+document.querySelectorAll('.nav-drop-item').forEach(i=>i.addEventListener('click',()=>switchTab(i.dataset.tab)));
+function toggleGroup(btn){
+  const g=btn.parentElement,was=g.classList.contains('open');
+  document.querySelectorAll('.nav-group').forEach(x=>x.classList.remove('open'));
+  if(!was)g.classList.add('open');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-group'))document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('open'));});
+
+// ── ACCORDION / CHECKLIST ──
+function toggleAccordion(btn){btn.parentElement.classList.toggle('open');}
+function toggleCheck(li){li.classList.toggle('checked');updateBadge();}
+function resetChecklist(id){document.querySelectorAll(`#${id} li`).forEach(li=>li.classList.remove('checked'));}
+
+// ── SEARCH ──
+const searchData=[
+  {title:'Fusion Login & Exit',tab:'fusion',keywords:'fusion login exit sign out portal external never'},
+  {title:'Setting Up the Out Page',tab:'fusion',keywords:'out page setup manage serial filter pro shop'},
+  {title:'Checking Out Equipment',tab:'fusion',keywords:'checkout check out equipment scan barcode hand key manage'},
+  {title:'Checking In Equipment',tab:'fusion',keywords:'check in return equipment ctrl multiple out section'},
+  {title:'Making Sales',tab:'fusion',keywords:'sales resale purchase lock card payment visa mastercard amex discover'},
+  {title:'Reprinting a Receipt',tab:'fusion',keywords:'reprint receipt sales order davia'},
+  {title:'Inventory Circulation',tab:'fusion',keywords:'inventory circulation in out wrench switch'},
+  {title:'Damaged Equipment',tab:'rentals',keywords:'damaged damage equipment form cage replace chargeable bent torn'},
+  {title:'Hand Wraps for Sale',tab:'rentals',keywords:'hand wraps sale heavy bag gloves required'},
+  {title:'Court Reservations (Online)',tab:'rentals',keywords:'racquetball squash wallyball court reservation asi.calpoly.edu online'},
+  {title:'Washer & Dryer',tab:'rentals',keywords:'washer dryer towels laundry milnor lint tray formula'},
+  {title:'Rental Lock Procedure',tab:'locks',keywords:'rental lock lanyard key lost number'},
+  {title:'Day Use Lock Cutting',tab:'locks',keywords:'lock cutting day use form fac sup verify replacement boot'},
+  {title:'Bolt Cutter Safety',tab:'locks',keywords:'bolt cutter safety PPE gloves eye protection training required'},
+  {title:'Late Fee',tab:'lostfound',keywords:'late fee opener overdue 11am before automated email'},
+  {title:'Pick-Up Fee',tab:'lostfound',keywords:'pick up fee closer 11:45 9:45 return late closing collect'},
+  {title:'Paying Fees',tab:'lostfound',keywords:'pay fee sales pro shop checkout complete'},
+  {title:'Abandoned Items',tab:'lostfound',keywords:'abandoned items bag form ID number blue tape 7 days goodwill'},
+  {title:'Card Payment Rules',tab:'cash',keywords:'credit card debit payment never touch phone visa mastercard'},
+  {title:'Opening Checklist',tab:'opening',keywords:'opening open morning shift checklist teams fusion balls towels late fees'},
+  {title:'Mid-Day Checklist',tab:'midday',keywords:'midday mid day shift checklist psi balls countertops'},
+  {title:'Closing Checklist',tab:'closing',keywords:'closing close end shift lockbox kronos tablets chargers pick up fee'},
+  {title:'When to Work Trade Board',tab:'scheduling',keywords:'when to work trade board W2W schedule drop swap purple green teal'},
+  {title:'Power Outage Protocol',tab:'policies',keywords:'power outage manual checkout exact cash facilities UPD'},
+  {title:'Free Speech Policy',tab:'policies',keywords:'free speech ASI bias incident reporting'},
+  {title:'Phone Procedures',tab:'contacts',keywords:'phone transfer voicemail hold inquiry on campus 6-xxxx'},
+  {title:'Rec Center Staff',tab:'contacts',keywords:'keegan draper ethan bernhardt kamryn kasper nancy clark robyn wallman davia rusco'},
+  {title:'Emergency Numbers',tab:'contacts',keywords:'emergency 911 UPD 6-2281 campus safety'},
+  {title:'Quiz',tab:'quiz',keywords:'quiz test practice questions score rank knowledge'},
+];
+const si=document.getElementById('search-input'),sr=document.getElementById('search-results');
+si.addEventListener('input',()=>{
+  const q=si.value.toLowerCase().trim();
+  if(!q){sr.style.display='none';return;}
+  const m=searchData.filter(x=>x.title.toLowerCase().includes(q)||x.keywords.toLowerCase().includes(q));
+  sr.innerHTML=m.length===0?'<div class="sri"><p>No results found.</p></div>':m.slice(0,8).map(x=>`<div class="sri" onclick="goToResult('${x.tab}')"><strong>${x.title}</strong></div>`).join('');
+  sr.style.display='block';
+});
+function goToResult(tab){sr.style.display='none';si.value='';switchTab(tab);}
+document.addEventListener('click',e=>{if(!si.contains(e.target)&&!sr.contains(e.target))sr.style.display='none';});
+
+// ── BADGE SYSTEM ──
+let currentShift=null;
+const shiftChecklists={opener:['open-1','open-2'],midday:['mid-1','mid-2'],closer:['close-1','close-2']};
+const shiftMeta={
+  opener:{title:"Opener Progress",badge:'🔑',name:'The Early Bird'},
+  midday:{title:"Mid-Day Progress",badge:'☀️',name:'The Steady Hand'},
+  closer:{title:"Closer Progress",badge:'🔒',name:'Last One Out'}
+};
+function selectShift(type,btn){
+  currentShift=type;
+  document.querySelectorAll('.shift-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('badge-title').textContent=shiftMeta[type].title;
+  document.getElementById('badge-sub').textContent='Head to your checklist and start checking off tasks!';
+  updateBadge();
+}
+function updateBadge(){
+  if(!currentShift)return;
+  const lists=shiftChecklists[currentShift];
+  let total=0,checked=0;
+  lists.forEach(id=>{
+    const items=document.querySelectorAll(`#${id} li`);
+    total+=items.length;
+    items.forEach(li=>{if(li.classList.contains('checked'))checked++;});
+  });
+  const pct=total===0?0:Math.round((checked/total)*100);
+  const circ=188.5;
+  document.getElementById('badge-ring').style.strokeDashoffset=circ-(circ*(pct/100));
+  document.getElementById('badge-pct').textContent=pct+'%';
+  document.getElementById('badge-sub').textContent=`${checked} of ${total} tasks complete`;
+  if(pct===100){
+    const m=shiftMeta[currentShift];
+    document.getElementById('badge-earned').classList.add('show');
+    document.getElementById('badge-icon').textContent=m.badge;
+    document.getElementById('badge-name').textContent=m.name+' — Shift Complete! 🎉';
+    launchConfetti();
+  } else {
+    document.getElementById('badge-earned').classList.remove('show');
+  }
+}
+
+// ── QUIZ (cash question removed) ──
+const allQuestions=[
+  {q:"When logging into Fusion, which login method do you use?",opts:["Regular Login","External Login","Guest Login","Admin Login"],a:1,exp:"Always use External Login with your Cal Poly Portal credentials."},
+  {q:"At the end of your shift, what should you always do in Fusion?",opts:["Sign Out","Log Out","EXIT","Close the browser"],a:2,exp:"Always select EXIT — never Sign Out. Sign Out prevents Fusion from updating correctly."},
+  {q:"When is equipment due back on weekdays?",opts:["10:00pm","11:00pm","11:45pm","Midnight"],a:2,exp:"All equipment is due 15 minutes before closing — 11:45pm on weekdays."},
+  {q:"When is equipment due back on weekends?",opts:["9:00pm","9:45pm","10:00pm","10:30pm"],a:1,exp:"Equipment is due 15 minutes before closing — 9:45pm on weekends."},
+  {q:"What is the deadline for attaching Late Fees in Fusion?",opts:["9:00am","10:00am","11:00am","Noon"],a:2,exp:"Late Fees must be attached before 11am so the automated email system can trigger."},
+  {q:"When applying a Pick-Up Fee, what happens to the equipment?",opts:["It stays checked out","It is taken to the back cage","It is checked in immediately","It is flagged in Fusion"],a:2,exp:"Unlike Late Fees, the equipment IS checked in when a Pick-Up Fee is applied. Only the fee remains on the account."},
+  {q:"Can a participant with an unpaid fee check out equipment?",opts:["Yes, as a one-time exception","No, fees must be paid first","Yes, if a supervisor approves","Only for rentals under 1 hour"],a:1,exp:"Participants cannot check out any equipment until all outstanding fees are paid."},
+  {q:"Where must court reservations be made?",opts:["In person at the Pro Shop","By phone","Online at asi.calpoly.edu","By emailing the Rec Center"],a:2,exp:"Court reservations are online only at asi.calpoly.edu — the Pro Shop no longer handles bookings."},
+  {q:"What PPE is required before using the bolt cutter?",opts:["Gloves only","Eye protection only","Gloves and eye protection","None required"],a:2,exp:"Both safety glasses/eye protection AND gloves are required before operating the bolt cutter."},
+  {q:"When checking in returned equipment, what must you do first?",opts:["Log it in Fusion","Inspect for damage","Ask for the participant's ID","Place it on the shelf"],a:1,exp:"Always inspect for damage immediately upon return before checking it in."},
+  {q:"Which Fusion section do you use to check equipment back in?",opts:["Check In/Out","Sales","Manage → Out","Reports"],a:2,exp:"Click on the 'Out' section in Fusion, then select the item and click 'Check in Selected Items'."},
+  {q:"For a sales transaction, what information must you confirm about the card?",opts:["The card number","The expiration date","The card type (Visa, Mastercard, etc.)","The CVV"],a:2,exp:"You must ask the participant what card type they're using and select the correct option in Fusion."},
+  {q:"How many days are abandoned items kept at the Pro Shop?",opts:["3 days","5 days","7 days","14 days"],a:2,exp:"Abandoned items remain at the Pro Shop for 7 days before being sorted and sent to Goodwill or Facilities."},
+  {q:"What radio channel should the Pro Shop radio be set to?",opts:["#3","#4","#5","#6"],a:2,exp:"The radio should be on channel #5 during opening."},
+  {q:"Racquets are an exception to the one-item rule. How many can be checked out?",opts:["1","2 (a pair)","3","As many as needed"],a:1,exp:"Racquets can be checked out in pairs — this is the only exception to the one-item-at-a-time rule."},
+  {q:"What is the Pro Shop's direct phone extension?",opts:["6-5890","6-7534","6-1366","6-6327"],a:0,exp:"The Pro Shop's direct extension is 6-5890."},
+  {q:"Who is the Student Manager for the Pro Shop?",opts:["Kamryn Kasper","Keegan Draper","Ethan Bernhardt","Davia Rusco"],a:2,exp:"Ethan Bernhardt is the Student Manager for the Pro Shop (cell 503-332-7118)."},
+  {q:"Who is the Coordinator for IM, Pro Shop, and Informal Rec?",opts:["Roberto Espinoza","Keegan Draper","Liz Sequeira","Sierra Sims"],a:1,exp:"Keegan Draper (ext. 6-7546) is the Coordinator for IM, Pro Shop, and Informal Rec."},
+  {q:"During a power outage, what is the only scenario the Pro Shop can complete a sale?",opts:["When the participant has a PolyCard","When exact cash is presented","Card payment via a tablet","Sales are completely suspended"],a:1,exp:"During a power outage, no sales can be made unless the participant presents exact cash."},
+  {q:"What happens to the dryer lint tray before a drying cycle?",opts:["Check it but only empty if full","Empty it before AND after every cycle","It is emptied once per day","It does not need to be emptied"],a:1,exp:"The lint tray must be emptied before AND after every single drying cycle."},
+  {q:"Where do both tablets and chargers go at the end of a closing shift?",opts:["Left at the Pro Shop desk","Membership's desk","Control Room — table to the LEFT","Lockbox in the storage room"],a:2,exp:"Both tablets and chargers are moved to the Control Room and plugged in on the table to the LEFT."},
+  {q:"When a lost key situation arises, what must you ask the participant to do?",opts:["Show their student ID","Describe the contents of the locker","Fill out a form","Wait for a supervisor"],a:1,exp:"Ask the participant to describe the locker contents before opening it. If contents match, you can proceed."},
+];
+
+let quizQuestions=[],quizIndex=0,quizScore=0;
+function startQuiz(){
+  document.getElementById('quiz-start-screen').style.display='none';
+  document.getElementById('quiz-container').style.display='block';
+  document.getElementById('quiz-results').style.display='none';
+  document.getElementById('quiz-q-area').style.display='block';
+  const shuffled=[...allQuestions].sort(()=>Math.random()-.5);
+  quizQuestions=shuffled.slice(0,10);
+  quizIndex=0;quizScore=0;
+  renderQuestion();
+}
+function renderQuestion(){
+  document.getElementById('quiz-progress-bar').style.width=((quizIndex)/10*100)+'%';
+  if(quizIndex>=10){showResults();return;}
+  const q=quizQuestions[quizIndex];
+  document.getElementById('quiz-q-area').innerHTML=`
+    <div class="quiz-q-card">
+      <div class="quiz-q-num">Question ${quizIndex+1} of 10</div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <button class="quiz-next-btn" id="quiz-next" onclick="nextQuestion()">${quizIndex===9?'See Results →':'Next Question →'}</button>
+    </div>`;
+}
+function answerQuiz(chosen){
+  const q=quizQuestions[quizIndex];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  opts[q.a].classList.add('correct');
+  const fb=document.getElementById('quiz-fb');
+  if(chosen===q.a){
+    quizScore++;
+    fb.className='quiz-feedback show right';
+    fb.textContent='✓ Correct! '+q.exp;
+  } else {
+    opts[chosen].classList.add('wrong');
+    fb.className='quiz-feedback show wrong';
+    fb.textContent='✗ '+q.exp;
+  }
+  document.getElementById('quiz-next').style.display='inline-block';
+}
+function nextQuestion(){quizIndex++;renderQuestion();}
+function showResults(){
+  document.getElementById('quiz-q-area').style.display='none';
+  document.getElementById('quiz-progress-bar').style.width='100%';
+  const res=document.getElementById('quiz-results');
+  res.style.display='block';
+  document.getElementById('quiz-score-num').textContent=quizScore+'/10';
+  const ring=document.getElementById('quiz-score-ring');
+  const pct=quizScore/10;
+  const col=pct>=.9?'#10b981':pct>=.6?'#f59e0b':'#ef4444';
+  ring.style.borderColor=col;
+  ring.style.color=col;
+  const ranks=[[10,'Pro Shop Legend 🏆','You could run this place in your sleep!'],[8,'Shift Supervisor Material ⭐','Almost perfect — solid knowledge!'],[6,'Getting There 👍','Good foundation, review a couple sections.'],[4,'Review the Guide 📖','Read through the guide and try again.'],[0,'Start From the Top 😅','No worries — the guide has everything!']];
+  const [,rank,label]=ranks.find(([min])=>quizScore>=min);
+  document.getElementById('quiz-rank-text').textContent=rank;
+  document.getElementById('quiz-score-label').textContent=label;
+  if(quizScore===10)launchConfetti();
+}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const pieces=Array.from({length:100},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*-200,
+    w:Math.random()*8+4,h:Math.random()*14+6,
+    r:Math.random()*Math.PI*2,vx:(Math.random()-.5)*3,vy:Math.random()*4+2,
+    vr:(Math.random()-.5)*.08,
+    color:['#10b981','#f59e0b','#3b82f6','#a78bfa','#fafafa'][Math.floor(Math.random()*5)]
+  }));
+  let frame=0;
+  (function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(++frame<160)requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  })();
+}
+
+// ── VIBES ──
+let vibesOpen=false;
+function toggleVibes(){
+  vibesOpen=!vibesOpen;
+  document.getElementById('vibes-panel').classList.toggle('show',vibesOpen);
+  const btn=document.getElementById('vibes-btn');
+  btn.classList.toggle('playing',vibesOpen);
+  btn.textContent=vibesOpen?'🎵 Now Playing':'🎵 Shift Vibes';
+}
+
+// ── EASTER EGGS ──
+// Konami Code
+let konamiSeq=[];
+const konamiCode=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+document.addEventListener('keydown',e=>{
+  konamiSeq.push(e.key);konamiSeq=konamiSeq.slice(-10);
+  if(konamiSeq.join(',')==konamiCode.join(','))triggerEgg('🏆 Pro Shop Legend Unlocked!');
+});
+
+// Logo click x5
+let logoClicks=0,logoTimer=null;
+document.getElementById('logo-click-target').addEventListener('click',()=>{
+  logoClicks++;clearTimeout(logoTimer);
+  logoTimer=setTimeout(()=>logoClicks=0,2000);
+  if(logoClicks>=5){logoClicks=0;showWisdom();}
+});
+
+// Type "mustard"
+let mustardBuf='';
+document.addEventListener('keypress',e=>{
+  if(e.target.tagName==='INPUT')return;
+  mustardBuf=(mustardBuf+e.key).slice(-7).toLowerCase();
+  if(mustardBuf==='mustard'){mustardBuf='';triggerEgg('🌭 You found a secret! Nice.');}
+});
+
+// Idle 2 min
+let idleT=null;
+function resetIdle(){
+  clearTimeout(idleT);
+  document.getElementById('idle-toast').classList.remove('show');
+  document.getElementById('idle-toast').style.display='none';
+  idleT=setTimeout(()=>{
+    const t=document.getElementById('idle-toast');
+    t.style.display='block';
+    setTimeout(()=>t.classList.add('show'),10);
+    setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.style.display='none',400);},7000);
+  },120000);
+}
+['mousemove','keydown','click','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+resetIdle();
+
+function triggerEgg(msg){
+  launchConfetti();
+  const t=document.getElementById('egg-toast');
+  document.getElementById('egg-toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+const wisdoms=[
+  {em:'⏰',title:'The 11am Rule',text:"Late Fees MUST be attached before 11am — not 'sometime in the morning.' The automated emails won't trigger until the fee is in Fusion. Set a mental reminder when you clock in."},
+  {em:'🚨',title:'EXIT, Not Sign Out',text:"This trips up new staff every time. 'Sign Out' in Fusion does NOT log you out properly — it prevents the system from updating. Always use EXIT. Always."},
+  {em:'🎾',title:'Say It Back',text:"When handing off equipment, always say the participant's name and item number out loud. 'Ok Jordan, you have indoor basketball #42.' It prevents disputes and builds trust."},
+  {em:'📋',title:'Teams Before You Touch Anything',text:"Before your first rental of the shift, check Teams for updates. Supervisors post special cases, equipment notes, and policy changes there — and they expect you to read them."},
+  {em:'🌙',title:'The 15-Minute Rule',text:"15 minutes before close, don't wait — start collecting. Participants will be mid-game and won't notice time. If you wait until the buzzer, you'll be there 30 minutes after your shift ends."},
+  {em:'💳',title:'Card Type Matters',text:"Since we no longer default to 'American Express' for everything, ask the participant what card type they're using. Selecting the wrong type creates reconciliation headaches."},
+];
+let lastWisdom=-1;
+function showWisdom(){
+  let idx;do{idx=Math.floor(Math.random()*wisdoms.length);}while(idx===lastWisdom);
+  lastWisdom=idx;
+  const w=wisdoms[idx];
+  document.getElementById('wis-em').textContent=w.em;
+  document.getElementById('wis-title').textContent=w.title;
+  document.getElementById('wis-text').textContent=w.text;
+  document.getElementById('wisdom-modal').classList.add('show');
+}
+// ════════════════════════════════════
+// WHITEBOARD + GALLERY
+// ════════════════════════════════════
+(function(){
+  const WB_COLORS=[
+    '#fafafa','#a1a1aa','#52525b',
+    '#10b981','#34d399','#6ee7b7',
+    '#f59e0b','#fbbf24','#fde68a',
+    '#3b82f6','#60a5fa','#93c5fd',
+    '#a78bfa','#c4b5fd','#f472b6',
+    '#ef4444','#fb923c','#facc15',
+    '#0a0a0c',
+  ];
+
+  let wbCanvas,wbCtx,wbTool='brush',wbColor='#fafafa',wbSize=6,wbOpacity=1;
+  let wbDrawing=false,wbSnapshot=null,wbHistory=[],wbStart={x:0,y:0};
+
+  // ── Gallery (localStorage) ──
+  const GALLERY_KEY='proshop_gallery_v1';
+  let pendingLoadIdx=null;
+
+  function getGallery(){
+    try{return JSON.parse(localStorage.getItem(GALLERY_KEY)||'[]');}
+    catch{return[];}
+  }
+  function saveGallery(data){
+    try{localStorage.setItem(GALLERY_KEY,JSON.stringify(data));}catch(e){alert('Gallery storage full — try deleting some drawings.');}
+  }
+
+  function renderGallery(){
+    const area=document.getElementById('wb-gallery-area');
+    if(!area)return;
+    const items=getGallery();
+    if(items.length===0){
+      area.innerHTML=`<div class="gallery-empty"><div class="ge-icon">🖼️</div><p>No saved drawings yet.<br>Create something and save it to the gallery!</p></div>`;
+      return;
+    }
+    area.innerHTML=`<div class="gallery-grid">${items.map((item,i)=>`
+      <div class="gallery-card" onclick="galleryLoad(${i})">
+        <img class="gallery-thumb" src="${item.dataUrl}" alt="${item.title}" loading="lazy">
+        <div class="gallery-card-info">
+          <div class="gallery-card-title">${item.title||'Untitled'}</div>
+          <div class="gallery-card-meta">
+            <span>by <strong style="color:var(--accent)">${item.author||'Anonymous'}</strong></span>
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span style="color:var(--muted-fg)">${item.date}</span>
+              <button class="gallery-card-del" title="Delete" onclick="galleryDelete(event,${i})">✕</button>
+            </span>
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
+  window.wbSaveToGallery=function(){
+    if(!wbCanvas)return;
+    const title=document.getElementById('wb-gallery-title').value.trim()||'Untitled';
+    const author=document.getElementById('wb-gallery-author').value.trim()||'Anonymous';
+    const dataUrl=wbCanvas.toDataURL('image/jpeg',0.7);
+    const date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const items=getGallery();
+    items.unshift({title,author,date,dataUrl});
+    saveGallery(items);
+    document.getElementById('wb-gallery-title').value='';
+    renderGallery();
+    // Flash confirmation
+    const btn=document.querySelector('.gallery-save-btn');
+    const orig=btn.textContent;
+    btn.textContent='✓ Saved!';btn.style.background='var(--accent)';btn.style.color='#fff';
+    setTimeout(()=>{btn.textContent=orig;btn.style.background='';btn.style.color='';},1800);
+  };
+
+  window.galleryLoad=function(idx){
+    pendingLoadIdx=idx;
+    document.getElementById('gallery-load-modal').classList.add('show');
+  };
+  window.cancelGalleryLoad=function(){
+    pendingLoadIdx=null;
+    document.getElementById('gallery-load-modal').classList.remove('show');
+  };
+  window.confirmGalleryLoad=function(){
+    document.getElementById('gallery-load-modal').classList.remove('show');
+    if(pendingLoadIdx===null||!wbCanvas)return;
+    const items=getGallery();
+    const item=items[pendingLoadIdx];
+    if(!item){pendingLoadIdx=null;return;}
+    const img=new Image();
+    img.onload=()=>{
+      const w=wbCanvas.width/(window.devicePixelRatio||1);
+      const h=wbCanvas.height/(window.devicePixelRatio||1);
+      wbCtx.fillStyle='#0a0a0c';wbCtx.fillRect(0,0,w,h);
+      wbCtx.drawImage(img,0,0,w,h);
+      wbHistory.push(wbCtx.getImageData(0,0,wbCanvas.width,wbCanvas.height));
+    };
+    img.src=item.dataUrl;
+    pendingLoadIdx=null;
+    switchTab('whiteboard');
+  };
+  window.galleryDelete=function(e,idx){
+    e.stopPropagation();
+    if(!confirm('Delete this drawing?'))return;
+    const items=getGallery();
+    items.splice(idx,1);
+    saveGallery(items);
+    renderGallery();
+  };
+
+  function initWhiteboard(){
+    wbCanvas=document.getElementById('whiteboard-canvas');
+    wbCtx=wbCanvas.getContext('2d');
+    resizeWb();
+    window.addEventListener('resize',resizeWb);
+
+    const cont=document.getElementById('wb-colors');
+    WB_COLORS.forEach(c=>{
+      const b=document.createElement('div');
+      b.className='wb-color'+(c==='#fafafa'?' active':'');
+      b.style.background=c;
+      b.style.border=c==='#0a0a0c'?'2px solid #3f3f46':'2px solid transparent';
+      b.title=c;
+      b.onclick=()=>{
+        document.querySelectorAll('.wb-color').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        wbColor=c;
+        document.getElementById('wb-custom-color').value=c;
+        updateWbPreview();
+      };
+      cont.appendChild(b);
+    });
+    updateWbPreview();
+
+    wbCanvas.addEventListener('pointerdown',wbDown);
+    wbCanvas.addEventListener('pointermove',wbMove);
+    wbCanvas.addEventListener('pointerup',wbUp);
+    wbCanvas.addEventListener('pointerleave',wbUp);
+    wbCanvas.style.touchAction='none';
+    renderGallery();
+  }
+
+  function resizeWb(){
+    if(!wbCanvas)return;
+    const dpr=window.devicePixelRatio||1;
+    const w=wbCanvas.parentElement.clientWidth;
+    const h=Math.max(520,window.innerHeight-260);
+    const oldImg=wbCtx?wbCtx.getImageData(0,0,wbCanvas.width,wbCanvas.height):null;
+    wbCanvas.width=w*dpr;wbCanvas.height=h*dpr;
+    wbCanvas.style.width=w+'px';wbCanvas.style.height=h+'px';
+    wbCtx.scale(dpr,dpr);
+    wbCtx.fillStyle='#0a0a0c';wbCtx.fillRect(0,0,w,h);
+    if(oldImg)try{wbCtx.putImageData(oldImg,0,0);}catch{}
+  }
+
+  function getWbPos(e){
+    const r=wbCanvas.getBoundingClientRect();
+    return{x:(e.clientX-r.left),y:(e.clientY-r.top)};
+  }
+
+  function wbDown(e){
+    wbDrawing=true;
+    const p=getWbPos(e);
+    wbStart=p;
+    wbSnapshot=wbCtx.getImageData(0,0,wbCanvas.width,wbCanvas.height);
+    if(wbTool==='brush'||wbTool==='eraser'){
+      wbCtx.beginPath();wbCtx.moveTo(p.x,p.y);
+    }
+    wbCanvas.setPointerCapture(e.pointerId);
+  }
+
+  function wbMove(e){
+    if(!wbDrawing)return;
+    const p=getWbPos(e);
+    wbCtx.lineCap='round';wbCtx.lineJoin='round';
+    if(wbTool==='brush'){
+      wbCtx.globalAlpha=wbOpacity;
+      wbCtx.globalCompositeOperation='source-over';
+      wbCtx.strokeStyle=wbColor;wbCtx.lineWidth=wbSize;
+      wbCtx.lineTo(p.x,p.y);wbCtx.stroke();
+    } else if(wbTool==='eraser'){
+      wbCtx.globalAlpha=1;
+      wbCtx.globalCompositeOperation='destination-out';
+      wbCtx.strokeStyle='rgba(0,0,0,1)';wbCtx.lineWidth=wbSize*2;
+      wbCtx.lineTo(p.x,p.y);wbCtx.stroke();
+      wbCtx.globalCompositeOperation='source-over';
+    } else {
+      wbCtx.putImageData(wbSnapshot,0,0);
+      wbCtx.globalAlpha=wbOpacity;
+      wbCtx.globalCompositeOperation='source-over';
+      wbCtx.strokeStyle=wbColor;wbCtx.lineWidth=wbSize;
+      wbCtx.beginPath();
+      if(wbTool==='line'){
+        wbCtx.moveTo(wbStart.x,wbStart.y);wbCtx.lineTo(p.x,p.y);
+      } else if(wbTool==='rect'){
+        wbCtx.rect(wbStart.x,wbStart.y,p.x-wbStart.x,p.y-wbStart.y);
+      } else if(wbTool==='circle'){
+        const rx=Math.abs(p.x-wbStart.x)/2,ry=Math.abs(p.y-wbStart.y)/2;
+        const cx=wbStart.x+(p.x-wbStart.x)/2,cy=wbStart.y+(p.y-wbStart.y)/2;
+        wbCtx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+      }
+      wbCtx.stroke();
+    }
+  }
+
+  function wbUp(){
+    if(!wbDrawing)return;
+    wbDrawing=false;
+    wbCtx.globalAlpha=1;wbCtx.globalCompositeOperation='source-over';
+    wbHistory.push(wbCtx.getImageData(0,0,wbCanvas.width,wbCanvas.height));
+    if(wbHistory.length>40)wbHistory.shift();
+  }
+
+  window.setWbTool=function(tool,btn){
+    wbTool=tool;
+    document.querySelectorAll('.wb-btn[id^="wb-tool"]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    wbCanvas.classList.toggle('eraser-mode',tool==='eraser');
+  };
+  window.updateWbSize=function(){wbSize=+document.getElementById('wb-size').value;updateWbPreview();};
+  window.updateWbOpacity=function(){wbOpacity=document.getElementById('wb-opacity').value/100;};
+  window.setWbCustomColor=function(c){
+    wbColor=c;
+    document.querySelectorAll('.wb-color').forEach(x=>x.classList.remove('active'));
+    updateWbPreview();
+  };
+  function updateWbPreview(){
+    const p=document.getElementById('wb-size-preview');
+    const s=Math.max(4,Math.min(wbSize,20));
+    p.style.width=s+'px';p.style.height=s+'px';p.style.background=wbColor;
+  }
+  window.wbUndo=function(){
+    if(wbHistory.length<2){
+      wbCtx.fillStyle='#0a0a0c';
+      wbCtx.fillRect(0,0,wbCanvas.width/(window.devicePixelRatio||1),wbCanvas.height/(window.devicePixelRatio||1));
+      wbHistory=[];return;
+    }
+    wbHistory.pop();
+    wbCtx.putImageData(wbHistory[wbHistory.length-1],0,0);
+  };
+  window.wbClear=function(){
+    wbCtx.fillStyle='#0a0a0c';
+    wbCtx.fillRect(0,0,wbCanvas.width/(window.devicePixelRatio||1),wbCanvas.height/(window.devicePixelRatio||1));
+    wbHistory=[];
+  };
+  window.wbDownload=function(){
+    const a=document.createElement('a');
+    a.download='proshop-whiteboard.png';
+    a.href=wbCanvas.toDataURL();
+    a.click();
+  };
+
+  document.querySelector('.nav-drop-item[data-tab="whiteboard"]').addEventListener('click',()=>{
+    setTimeout(()=>{
+      if(!wbCanvas||wbCanvas.width===0)initWhiteboard();
+      else renderGallery();
+    },50);
+  });
+
+  const _origSwitchFun=window.switchTab;
+  window.switchTab=function(tabId){
+    _origSwitchFun(tabId);
+    if(tabId==='whiteboard')setTimeout(()=>{if(!wbCanvas||wbCanvas.width===0)initWhiteboard();else{resizeWb();renderGallery();}},50);
+    if(tabId==='brain')setTimeout(()=>{if(window._initBrainIfNeeded)window._initBrainIfNeeded();},50);
+  };
+})();
+
+// ════════════════════════════════════
+// BRAIN BUILDER — FIXED PLACEMENT
+// ════════════════════════════════════
+(function(){
+  let bc,bctx;
+  let neurons=[],connections=[];
+  let pulses=[];
+  let pulseOn=false,pulseRAF=null;
+  let brainMode='add';
+  const CONNECTION_RADIUS=200;
+  const NEURON_RADIUS=7;
+
+  // 3D rotation + zoom
+  let rotX=0.3,rotY=0.2,zoom=1;
+
+  // Drag state — always rotates on drag, places on clean click
+  let pointerDownPos=null,isDragging=false;
+  const DRAG_THRESHOLD=5; // px movement before treating as drag
+
+  let brainInited=false;
+
+  function initBrain(){
+    bc=document.getElementById('brain-canvas');
+    bctx=bc.getContext('2d');
+    resizeBrain();
+    window.addEventListener('resize',resizeBrain);
+    bc.addEventListener('pointerdown',onBrainDown);
+    bc.addEventListener('pointermove',onBrainMove);
+    bc.addEventListener('pointerup',onBrainUp);
+    bc.addEventListener('pointerleave',onBrainUp);
+    bc.addEventListener('wheel',onBrainWheel,{passive:false});
+    bc.addEventListener('contextmenu',e=>e.preventDefault());
+    bc.style.touchAction='none';
+    brainInited=true;
+    renderBrain();
+  }
+  function initBrainIfNeeded(){if(!brainInited)initBrain();}
+
+  function resizeBrain(){
+    if(!bc)return;
+    const dpr=window.devicePixelRatio||1;
+    const w=bc.parentElement.clientWidth;
+    const h=Math.max(600,window.innerHeight-220);
+    bc.width=w*dpr;bc.height=h*dpr;
+    bc.style.width=w+'px';bc.style.height=h+'px';
+    bctx.scale(dpr,dpr);
+    renderBrain();
+  }
+
+  function bW(){return bc.width/(window.devicePixelRatio||1);}
+  function bH(){return bc.height/(window.devicePixelRatio||1);}
+
+  // ─────────────────────────────────────
+  // 3-D MATHS — ROTATION MATRICES
+  //
+  // Forward (world → view → screen):
+  //   v = Rx(rotX) * Ry(rotY) * world_pos
+  //   screen = perspective(v)
+  //
+  // Inverse (screen → world):
+  //   Given screen (sx,sy), find world (x,y,z) such that:
+  //   - the neuron appears exactly at (sx,sy)
+  //   - the neuron sits on the plane that faces the camera
+  //     (i.e. z_view = 0 — the "glass screen" in view space)
+  //
+  //   Step 1: undo perspective → get (vx, vy) with vz=0
+  //   Step 2: undo Rx then Ry (reverse order) → world coords
+  // ─────────────────────────────────────
+
+  // Standard rotation matrices (column-vector convention)
+  // Ry(a): rotate around world Y axis
+  function applyRy(x,y,z,a){
+    const c=Math.cos(a),s=Math.sin(a);
+    return { x: c*x + s*z,  y: y,  z: -s*x + c*z };
+  }
+  // Rx(a): rotate around world X axis
+  function applyRx(x,y,z,a){
+    const c=Math.cos(a),s=Math.sin(a);
+    return { x: x,  y: c*y - s*z,  z: s*y + c*z };
+  }
+
+  // Forward: world → view space
+  // Order: first yaw (Ry), then pitch (Rx)
+  function worldToView(x,y,z){
+    let v = applyRy(x,y,z, rotY);
+    v     = applyRx(v.x,v.y,v.z, rotX);
+    return v;
+  }
+
+  // Inverse: view → world space
+  // Inverse order: un-pitch (Rx with -rotX), then un-yaw (Ry with -rotY)
+  function viewToWorld(vx,vy,vz){
+    let w = applyRx(vx,vy,vz, -rotX);
+    w     = applyRy(w.x,w.y,w.z, -rotY);
+    return w;
+  }
+
+  const PERSP_D = 3;   // perspective distance constant
+  const PERSP_OFFSET = 2; // z offset so z=0 world is in front of camera
+
+  function project(n){
+    const v = worldToView(n.x3, n.y3, n.z3);
+    // Perspective: scale by D/(D + z + offset)
+    const pz = v.z + PERSP_OFFSET;
+    const s  = PERSP_D / (PERSP_D + pz);
+    const spread = Math.min(bW(), bH()) * 0.38 * zoom;
+    return {
+      sx: bW()/2 + v.x * spread * s,
+      sy: bH()/2 + v.y * spread * s,
+      scale: s,
+      z: v.z
+    };
+  }
+
+  // Unproject screen (sx,sy) onto the view-space z=0 plane,
+  // producing world coordinates. This means the neuron will
+  // appear EXACTLY where you clicked, sitting on the "front
+  // face" of whatever angle you're currently viewing from.
+  function unproject(sx, sy){
+    const spread = Math.min(bW(), bH()) * 0.38 * zoom;
+    // At view z=0: pz = 0 + PERSP_OFFSET, so perspective scale = D/(D+PERSP_OFFSET)
+    const s = PERSP_D / (PERSP_D + PERSP_OFFSET);
+    // Recover view-space x,y at z=0
+    const vx = (sx - bW()/2) / (spread * s);
+    const vy = (sy - bH()/2) / (spread * s);
+    const vz = 0;
+    // Rotate view coords back to world coords
+    const w = viewToWorld(vx, vy, vz);
+    return {
+      x3: Math.max(-0.95, Math.min(0.95, w.x)),
+      y3: Math.max(-0.95, Math.min(0.95, w.y)),
+      z3: Math.max(-0.95, Math.min(0.95, w.z))
+    };
+  }
+
+  // ─────────────────────────────────────
+  // RENDER
+  // ─────────────────────────────────────
+  function renderBrain(){
+    if(!bc)return;
+    const w=bW(),h=bH();
+    bctx.clearRect(0,0,w,h);
+    bctx.fillStyle='#050508';bctx.fillRect(0,0,w,h);
+
+    if(neurons.length===0){
+      bctx.fillStyle='#27272a';bctx.font='14px Inter';bctx.textAlign='center';
+      bctx.fillText('Click anywhere to place your first neuron',w/2,h/2);
+      return;
+    }
+
+    const projs=neurons.map((n,i)=>({...project(n),idx:i}));
+    projs.sort((a,b)=>a.z-b.z);
+
+    // Connections
+    connections.forEach(c=>{
+      const a=project(neurons[c.a]),b=project(neurons[c.b]);
+      const avgZ=(a.z+b.z)/2;
+      const alpha=Math.max(0.05,Math.min(0.4,0.2+avgZ*0.12));
+      const grd=bctx.createLinearGradient(a.sx,a.sy,b.sx,b.sy);
+      grd.addColorStop(0,`rgba(16,185,129,${alpha})`);
+      grd.addColorStop(0.5,`rgba(99,102,241,${alpha*0.7})`);
+      grd.addColorStop(1,`rgba(16,185,129,${alpha})`);
+      const bend=c.bend;
+      bctx.beginPath();
+      bctx.moveTo(a.sx,a.sy);
+      bctx.bezierCurveTo(a.sx+bend.x,a.sy+bend.y,b.sx-bend.x,b.sy-bend.y,b.sx,b.sy);
+      bctx.strokeStyle=grd;
+      bctx.lineWidth=Math.max(0.5,1.2*((a.scale+b.scale)/2));
+      bctx.stroke();
+    });
+
+    // Pulses
+    pulses.forEach(p=>{
+      if(p.t<0||p.t>1)return;
+      const c=connections[p.connIdx];if(!c)return;
+      const a=project(neurons[c.a]),b=project(neurons[c.b]);
+      const bend=c.bend;
+      const px=cubicBezier(a.sx,a.sx+bend.x,b.sx-bend.x,b.sx,p.t);
+      const py=cubicBezier(a.sy,a.sy+bend.y,b.sy-bend.y,b.sy,p.t);
+      const r=Math.max(2,5*(a.scale+b.scale)/2);
+      const bright=p.dir===1?'#10b981':'#60a5fa';
+      const grd=bctx.createRadialGradient(px,py,0,px,py,r*2);
+      grd.addColorStop(0,bright);grd.addColorStop(0.4,bright+'99');grd.addColorStop(1,'transparent');
+      bctx.beginPath();bctx.arc(px,py,r*2,0,Math.PI*2);
+      bctx.fillStyle=grd;bctx.fill();
+    });
+
+    // Neurons
+    projs.forEach(({idx,sx,sy,scale})=>{
+      const n=neurons[idx];
+      const r=Math.max(3,NEURON_RADIUS*scale*zoom*1.2);
+      const glow=bctx.createRadialGradient(sx,sy,0,sx,sy,r*3.5);
+      glow.addColorStop(0,'rgba(16,185,129,0.25)');glow.addColorStop(1,'transparent');
+      bctx.beginPath();bctx.arc(sx,sy,r*3.5,0,Math.PI*2);
+      bctx.fillStyle=glow;bctx.fill();
+      const body=bctx.createRadialGradient(sx-r*.3,sy-r*.3,0,sx,sy,r);
+      body.addColorStop(0,'#6ee7b7');body.addColorStop(0.5,'#10b981');body.addColorStop(1,'#059669');
+      bctx.beginPath();bctx.arc(sx,sy,r,0,Math.PI*2);
+      bctx.fillStyle=body;bctx.fill();
+      for(let i=0;i<4;i++){
+        const angle=(i/4)*Math.PI*2+n.dendPhase;
+        const dr=r*0.55;
+        bctx.beginPath();
+        bctx.arc(sx+Math.cos(angle)*(r+dr*0.6),sy+Math.sin(angle)*(r+dr*0.6),dr*0.45,0,Math.PI*2);
+        bctx.fillStyle='rgba(52,211,153,0.5)';bctx.fill();
+      }
+    });
+
+    if(!pulseOn)requestAnimationFrame(renderBrain);
+  }
+
+  function cubicBezier(p0,p1,p2,p3,t){
+    const u=1-t;
+    return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3;
+  }
+
+  // ─────────────────────────────────────
+  // PULSE
+  // ─────────────────────────────────────
+  function animatePulses(){
+    if(!pulseOn)return;
+    pulses.forEach(p=>{p.t+=p.speed*p.dir;});
+    if(Math.random()<0.15&&connections.length>0){
+      const ci=Math.floor(Math.random()*connections.length);
+      pulses.push({connIdx:ci,t:0,speed:0.008+Math.random()*0.012,dir:Math.random()<.5?1:-1});
+    }
+    pulses=pulses.filter(p=>p.t>=0&&p.t<=1);
+    renderBrain();
+    pulseRAF=requestAnimationFrame(animatePulses);
+  }
+  window.toggleBrainPulse=function(btn){
+    pulseOn=!pulseOn;
+    btn.classList.toggle('active',pulseOn);
+    if(pulseOn)animatePulses();
+    else{cancelAnimationFrame(pulseRAF);pulses=[];renderBrain();}
+  };
+
+  // ─────────────────────────────────────
+  // POINTER — drag to rotate, click to place
+  // Strategy: record pointerdown pos. On pointermove check if threshold
+  // exceeded → mark as drag. On pointerup if NOT drag → place neuron.
+  // ─────────────────────────────────────
+  let dragStartRot=null;
+
+  function onBrainDown(e){
+    bc.setPointerCapture(e.pointerId);
+    const pos=getBrainPos(e);
+    pointerDownPos={x:e.clientX,y:e.clientY,sx:pos.x,sy:pos.y};
+    dragStartRot={x:rotX,y:rotY};
+    isDragging=false;
+  }
+
+  function onBrainMove(e){
+    if(!pointerDownPos)return;
+    const dx=e.clientX-pointerDownPos.x;
+    const dy=e.clientY-pointerDownPos.y;
+    if(!isDragging&&Math.sqrt(dx*dx+dy*dy)>DRAG_THRESHOLD){
+      isDragging=true;
+      bc.style.cursor='grabbing';
+    }
+    if(isDragging){
+      rotY=dragStartRot.y+dx*0.007;
+      rotX=dragStartRot.x+dy*0.007;
+      renderBrain();
+    }
+  }
+
+  function onBrainUp(e){
+    if(!pointerDownPos){return;}
+    if(!isDragging){
+      // It was a clean click — place or delete
+      const pos=pointerDownPos; // use the original screen pos
+      if(brainMode==='add'){
+        const w=unproject(pos.sx,pos.sy);
+        // w.z3 is already the correct world-z that maps to view z=0
+        // at the current rotation — neuron lands exactly where clicked
+        const newN={x3:w.x3,y3:w.y3,z3:w.z3,dendPhase:Math.random()*Math.PI*2};
+        neurons.push(newN);
+        const ni=neurons.length-1;
+        neurons.forEach((n,i)=>{
+          if(i===ni)return;
+          const pa=project(n),pb=project(newN);
+          const dx=pa.sx-pb.sx,dy=pa.sy-pb.sy;
+          if(Math.sqrt(dx*dx+dy*dy)<CONNECTION_RADIUS){
+            connections.push({a:i,b:ni,bend:{x:(Math.random()-.5)*60,y:(Math.random()-.5)*60}});
+          }
+        });
+        document.getElementById('brain-hint').style.opacity='0';
+        updateBrainCounts();
+        if(!pulseOn)renderBrain();
+      } else if(brainMode==='delete'){
+        let closest=-1,minD=32;
+        neurons.forEach((n,i)=>{
+          const p=project(n);
+          const d=Math.sqrt((pos.sx-p.sx)**2+(pos.sy-p.sy)**2);
+          if(d<minD){minD=d;closest=i;}
+        });
+        if(closest>=0){
+          neurons.splice(closest,1);
+          connections=connections.filter(c=>c.a!==closest&&c.b!==closest).map(c=>({
+            ...c,a:c.a>closest?c.a-1:c.a,b:c.b>closest?c.b-1:c.b
+          }));
+          pulses=[];
+          updateBrainCounts();
+          if(!pulseOn)renderBrain();
+        }
+      }
+    }
+    pointerDownPos=null;isDragging=false;
+    bc.style.cursor=brainMode==='add'?'crosshair':'default';
+  }
+
+  function onBrainWheel(e){
+    e.preventDefault();
+    zoom=Math.max(0.3,Math.min(3,zoom*(e.deltaY<0?1.1:0.9)));
+    if(!pulseOn)renderBrain();
+  }
+
+  function getBrainPos(e){
+    const r=bc.getBoundingClientRect();
+    return{x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+
+  window.setBrainMode=function(mode,btn){
+    brainMode=mode;
+    document.querySelectorAll('.brain-btn[id^="brain-mode"]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    bc.style.cursor=mode==='add'?'crosshair':'default';
+  };
+  window.resetBrainView=function(){rotX=0.3;rotY=0.2;zoom=1;if(!pulseOn)renderBrain();};
+  window.clearBrain=function(){
+    neurons=[];connections=[];pulses=[];updateBrainCounts();
+    document.getElementById('brain-hint').style.opacity='1';
+    if(!pulseOn)renderBrain();
+  };
+
+  function updateBrainCounts(){
+    document.getElementById('brain-neuron-count').textContent=neurons.length+' neuron'+(neurons.length!==1?'s':'');
+    document.getElementById('brain-axon-count').textContent=connections.length+' connection'+(connections.length!==1?'s':'');
+  }
+
+  window._initBrainIfNeeded=initBrainIfNeeded;
+
+  document.querySelector('.nav-drop-item[data-tab="brain"]').addEventListener('click',()=>{
+    setTimeout(()=>{initBrainIfNeeded();if(!pulseOn)renderBrain();},50);
+  });
+})();
+</script>
+</body>
+</html>
