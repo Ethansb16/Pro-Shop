@@ -10,11 +10,24 @@
   </style>
 </head>
 <body>
+  <!-- Click-to-play overlay (shown until pointer lock engages) -->
+  <div id="overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:10;cursor:pointer;">
+    <div style="color:#fff;font-family:sans-serif;text-align:center;font-size:24px;">
+      <p>Pro Shop Training Sim</p>
+      <p style="font-size:16px;margin-top:12px;">Click to start</p>
+      <p style="font-size:14px;margin-top:8px;color:#aaa;">WASD to move | Mouse to look | ESC to pause</p>
+    </div>
+  </div>
+
   <!-- Vendor: Three.js 0.183.2 IIFE bundle (no CDN, no modules) -->
   <script src="vendor/three.bundle.js"></script>
   <!-- Guide content: embedded HTML string (no fetch) -->
   <script src="src/content.js"></script>
-  <!-- Game scaffold -->
+  <!-- World geometry builder -->
+  <script src="src/world.js"></script>
+  <!-- AABB collision resolution -->
+  <script src="src/collision.js"></script>
+  <!-- Game loop -->
   <script src="src/main.js"></script>
 </body>
 </html>
