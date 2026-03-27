@@ -43,7 +43,9 @@ Plans:
   3. A walkable door opening connects the two rooms — player can move between them without jumping or teleporting
   4. Player cannot walk through any wall, counter, or major fixture — collisions stop movement at the surface
   5. ESC releases pointer lock; clicking the canvas re-engages it — no stuck states, no console errors
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 02-01-PLAN.md — World geometry, WASD movement, pointer lock, AABB collision
 **UI hint**: yes
 
 ### Phase 3: Stations & Interaction
@@ -56,7 +58,9 @@ Plans:
   3. Each station opens its own correct section: Fusion POS opens the Fusion section, lock cabinet opens Locks & Lockers, payment terminal opens Payments, each checklist board opens its own checklist, scheduling board opens Scheduling, policy board opens Policies & FAQs, equipment shelves open Rentals & Equipment, fee area opens Fees & Abandoned Items
   4. While a panel is open, the player can scroll and click within the panel — mouse is not captured by pointer lock during reading
   5. ESC and the visible close button both close the panel; after closing, a "Click to resume" overlay appears and clicking it re-engages pointer lock and resumes movement
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 02-01-PLAN.md — World geometry, WASD movement, pointer lock, AABB collision
 **UI hint**: yes
 
 ### Phase 4: Polish & Validation
@@ -68,7 +72,9 @@ Plans:
   2. Interactive stations visually indicate they are interactable when the player is in proximity (highlight, outline, or label) — player can discover stations without being told their exact locations
   3. The game runs at stable 60 FPS on a mid-range laptop in all three target browsers (Chrome, Firefox, Edge) with no frame drops during movement or panel transitions
   4. The full experience — open index.html, walk around, interact with all ten stations, read content — completes without errors or stuck states when tested from a local file path with no internet connection
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 02-01-PLAN.md — World geometry, WASD movement, pointer lock, AABB collision
 **UI hint**: yes
 
 ## Progress
