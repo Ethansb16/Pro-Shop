@@ -1,11 +1,11 @@
 // src/world.js
 // Pro Shop Training Sim — World Geometry Builder
-// Dimensions derived from proShop.stl (inches converted to metres at 0.0254m/in)
+// All fixture dimensions and positions derived from proShop.obj (SketchUp export)
 //
-// Coordinate mapping from STL:
-//   Three.js X  =  STL_X  * 0.0254   (west=0, east=12.28m)
-//   Three.js Y  =  STL_Z  * 0.0254   (floor=0, ceiling=4.24m)
-//   Three.js Z  = -STL_Y  * 0.0254   (north=-15.93m, south=+16.41m)
+// Coordinate mapping (OBJ inches → Three.js metres):
+//   Three.js X  =  OBJ_X  * 0.0254   (west=0, east=12.28m)
+//   Three.js Y  =  OBJ_Z  * 0.0254   (floor=0, ceiling=4.24m)
+//   Three.js Z  = -OBJ_Y  * 0.0254   (north=-15.93m, south=+16.41m)
 //
 // Room layout (top-down):
 //   Back room  (west):  X = 0 .. 3.63m,  full Z range
@@ -20,8 +20,6 @@
 (function () {
   'use strict';
 
-  var M = 1; // already in metres
-
   var W = {
     // ---- Building bounds ----
     totalW:       12.28,   // X: west wall to east wall
@@ -29,7 +27,6 @@
     southDepth:   16.41,   // Z: 0 to +16.41m  (south / customer side)
     northDepth:   15.93,   // Z: 0 to -15.93m  (north / staff side)
     northWallX:    6.45,   // north back wall only spans X=0..6.45m
-    eastWallNorthX:6.45,   // east wall of north section
 
     // ---- Dividing wall (X=3.63m, partial length) ----
     divX:         3.63,
@@ -37,7 +34,7 @@
     divZ_north:  -6.15,    // north end  (-Z)
 
     // ---- Door in dividing wall ----
-    doorZcenter:  0.0,     // door centred at Z=0 (right at the counter line)
+    doorZcenter:  0.0,
     doorW:        1.2,
     doorH:        2.2,
 
@@ -135,7 +132,6 @@
       0xaaaaaa), true);
 
     // --- Step wall: closes the L-shape at Z=0, X=6.45..12.28m ---
-    // (the east side of the Pro Shop doesn't extend into the north section)
     var stepW = W.totalW - W.northWallX; // 5.83m
     add(box(stepW, WH, T,
       W.northWallX + stepW / 2, WH / 2, -T / 2,
@@ -145,7 +141,6 @@
     // DIVIDING WALL  (X=3.63m, partial — Z = +4.65m down to -6.15m, with door)
     // =========================================================================
 
-    var divLen = W.divZ_south - W.divZ_north; // total 10.8m
     var doorHalf = W.doorW / 2;
     var doorZc   = W.doorZcenter;
 
@@ -165,7 +160,7 @@
         0xbbbbbb), true);
     }
 
-    // Door header (above door gap, full thickness)
+    // Door header (above door gap)
     var headerH = WH - W.doorH;
     if (headerH > 0.01) {
       add(box(T, headerH, W.doorW,
@@ -174,137 +169,86 @@
     }
 
     // =========================================================================
-    // PRO SHOP FIXTURES (east room, X = 3.63..12.28m)
+    // PRO SHOP FIXTURES  (east room, X = 3.63..12.28m)
     // =========================================================================
 
-    // --- Service counter (south section, along south wall facing customers) ---
-    // Long counter: X=3.8..10.5m, Z=14.8..15.8m, H=0.9m
-    add(box(6.7, 0.9, 0.8,
-      7.15, 0.45, 15.3,
+    // --- Service counter (OBJ: X=4.50..12.26, Y=0..1.31, Z=15.55..16.42) ---
+    // Long counter along south wall — 7.76m wide, 1.31m tall, 0.86m deep
+    add(box(7.76, 1.31, 0.86,
+      8.38, 0.66, 15.98,
       0x444444), true);
 
-    // Under-counter cabinets (below counter top, decorative dark boxes)
-    add(box(6.7, 0.5, 0.75,
-      7.15, 0.25, 15.35,
-      0x333333), false);
+    // --- East-side shelving unit (OBJ: X=10.19..11.96, Y=0..3.04, Z=12.45..15.62) ---
+    // Large shelving in south-east corner — 1.77m wide, 3.04m tall, 3.17m deep
+    add(box(1.77, 3.04, 3.17,
+      11.07, 1.52, 14.03,
+      0x888888), true);
 
-    // --- Glass display case (adjacent to counter, customer-side) ---
-    // X=10.6..12.0m, Z=14.7..15.7m, H=1.1m  (semi-transparent)
-    add(box(1.4, 1.1, 0.8,
-      11.3, 0.55, 15.2,
-      0xaaddff, { transparent: true, opacity: 0.45 }), true);
-
-    // --- POS computer terminal (on counter, east side) ---
-    // Monitor
-    add(box(0.5, 0.4, 0.05,
-      9.0, 1.1, 15.0,
-      0x222222), false);
-    // Base
-    add(box(0.3, 0.05, 0.2,
-      9.0, 0.92, 15.0,
-      0x333333), false);
-
-    // --- Wire rack / equipment display (black metal frame shelving) ---
-    // From image: open-frame wire shelving unit near centre of Pro Shop
-    // Placed at X=4.5..5.5m, Z=8..10m, H=1.8m
-    add(box(1.0, 1.8, 2.0,
-      5.0, 0.9, 9.0,
-      0x222222), true);
-
-    // --- Lock cabinet on dividing wall (west face of Pro Shop, north section) ---
-    // Tall narrow cabinet at X≈3.8m, Z≈-3m, against dividing wall
-    add(box(0.5, 1.8, 0.4,
-      3.9, 0.9, -3.0,
-      0x777777), true);
-
-    // --- TV (mounted on east wall, south section) ---
-    // From STL clusters 9-13 at X=11.82m, Z≈+9.55m
-    add(box(1.5, 0.8, 0.1,
-      12.2, 2.8, 9.55,
-      0x111111), false);
-
-    // --- Lock/key boards (east wall, south section) ---
-    // Cluster at Z≈+6.86m (board with hooks/keys)
-    add(box(0.08, 1.6, 2.6,
+    // --- East wall display boards (OBJ: X=11.38..12.26, Y=0..3.43, Z=1.69..12.45) ---
+    // Three boards/panels along east wall at Z≈3.16, 6.86, 10.32
+    add(box(0.1, 2.8, 2.6,
+      12.2, 1.8, 3.16,
+      0xf0e8d0), false);
+    add(box(0.1, 2.8, 2.6,
       12.2, 1.8, 6.86,
       0x8B4513), false);
-
-    // Second board/panel at Z≈+10.32m
-    add(box(0.08, 1.2, 2.4,
-      12.2, 1.6, 10.32,
+    add(box(0.1, 2.8, 2.6,
+      12.2, 1.8, 10.32,
       0xf0e8d0), false);
 
-    // Third panel at Z≈+3.16m (schedule or policy board)
-    add(box(0.08, 1.2, 2.4,
-      12.2, 1.6, 3.16,
-      0xf0e8d0), false);
+    // --- Standalone cabinet / display case (OBJ: X=4.27..5.67, Y=0..1.89, Z=5.15..6.54) ---
+    // 1.40m × 1.89m × 1.40m cabinet in Pro Shop south section
+    add(box(1.40, 1.89, 1.40,
+      4.97, 0.95, 5.84,
+      0xaaddff, { transparent: true, opacity: 0.55 }), true);
 
-    // --- Staff desk / workstation (Pro Shop north section, near counter wall) ---
-    // Object 0 cluster centred at X=4.53m, Z=-5.64m (behind counter area)
-    add(box(2.0, 0.75, 1.0,
-      4.8, 0.375, -4.5,
-      0x5a4a38), true);
+    // --- Pro Shop north — main equipment rack (OBJ: X=4.07..6.44, Y=0..4.24, Z=-12.49..-6.15) ---
+    // Full-height storage system filling most of the north room east side
+    add(box(2.38, 4.24, 6.34,
+      5.26, 2.12, -9.32,
+      0x555555), true);
 
-    // Computer monitor on desk
-    add(box(0.5, 0.35, 0.05,
-      4.8, 1.1, -4.5,
-      0x222222), false);
-
-    // --- East-side shelving (Pro Shop, far south-east corner) ---
-    // Object 4: X=11.31m, Z=+14m, size 1.29×3.10×2.91m
-    add(box(1.3, 2.9, 3.1,
-      11.3, 1.45, 14.0,
-      0x888888), true);
-
-    // South entrance objects (Z≈+16m area, objects 6,7)
-    // Small items near south wall — lost-and-found / fee item bins
-    add(box(2.2, 0.9, 0.8,
-      5.7, 0.45, 16.1,
-      0xcc8800), true);
-    add(box(2.2, 0.9, 0.8,
-      9.0, 0.45, 16.1,
-      0x888888), true);
+    // --- Pro Shop north — north wall unit (OBJ: X=3.64..6.44, Y=0..3.74, Z=-15.94..-14.11) ---
+    // Large unit against the north back wall of the Pro Shop north section
+    add(box(2.81, 3.74, 1.82,
+      5.04, 1.87, -15.02,
+      0x666666), true);
 
     // =========================================================================
-    // BACK ROOM FIXTURES (west room, X = 0..3.63m)
+    // BACK ROOM FIXTURES  (west room, X = 0..3.63m)
     // =========================================================================
 
-    // --- Main equipment shelving row (along west wall, north section) ---
-    // STL cluster 1: centre X=0.59m, Z=-12.26m, W=1.21m, D=7.35m, H=2.53m
-    // Three large matching shelf units spanning Z=-8.59m to Z=-15.93m
-    var shelfW = 1.2, shelfH = 2.5, shelfD = 2.3;
-    var shelfX = 0.6;
-    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -9.5,  0x999999), true);
-    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -12.0, 0x888888), true);
-    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -14.5, 0x777777), true);
+    // --- West wall shelving, north section (OBJ: X=0..1.19, Y=0..3.60, Z=-15.94..-8.58) ---
+    // One continuous equipment storage rack along the west wall — 7.35m long, 3.6m tall
+    add(box(1.19, 3.60, 7.35,
+      0.60, 1.80, -12.26,
+      0x888888), true);
 
-    // --- Washer & dryer (back room, mid-north, near west wall) ---
-    // STL cluster 2: centre X=0.71m, Z=-6.62m, W=0.98m, D=2.69m, H=1.97m
-    add(box(0.7, 1.0, 0.7,  // washer
-      0.35, 0.5, -5.5,
+    // --- Washer & dryer (OBJ: X=0.22..1.20, Y=0..1.97, Z=-7.96..-5.27) ---
+    // Two units side by side — combined 0.98m wide, 1.97m tall, 2.69m deep
+    add(box(0.48, 1.97, 1.34,  // washer (north unit)
+      0.71, 0.985, -7.29,
       0xdddddd), true);
-    add(box(0.7, 1.0, 0.7,  // dryer
-      0.35, 0.5, -6.3,
+    add(box(0.48, 1.97, 1.34,  // dryer (south unit)
+      0.71, 0.985, -5.95,
       0xcccccc), true);
 
-    // Washer/dryer top panels
-    add(box(0.7, 0.05, 1.5,
-      0.35, 1.0, -5.9,
-      0xeeeeee), false);
+    // --- Back room south — large shelving unit (OBJ: X=0..1.36, Y=0..3.77, Z=6.16..12.83) ---
+    // Equipment storage racks in south section of back room — 6.67m long, 3.77m tall
+    add(box(1.36, 3.77, 6.67,
+      0.68, 1.89, 9.50,
+      0x999999), true);
 
-    // --- Corner cabinets / tall storage (south-west area of back room) ---
-    // Object 3 / object 8 area: X=0.57m, Z≈-10m range
-    add(box(0.5, 2.0, 0.5,
-      0.3, 1.0, -2.5,
-      0x666666), true);
+    // --- Back room south — floor bins (OBJ: X=0..1.36, Y=0..0.45, Z=6.16..8.04) ---
+    // Low bins / boxes on the floor at the entrance end of the back room south shelving
+    add(box(1.36, 0.45, 1.87,
+      0.68, 0.23, 7.10,
+      0xaa7733), true);
 
-    add(box(0.5, 2.0, 0.5,
-      0.3, 1.0, -3.5,
-      0x666666), true);
-
-    // --- Work table / bench (centre of back room, south section) ---
-    add(box(1.0, 0.9, 0.6,
-      1.8, 0.45, 1.5,
+    // --- Back room south — work bench / counter (OBJ: X=1.81..3.63, Y=0..2.0, Z=0..4.65) ---
+    // Counter/bench running along the dividing wall in back room south section
+    add(box(1.5, 0.90, 3.50,
+      2.72, 0.45, 2.30,
       0x8B7355), true);
 
     // =========================================================================
@@ -316,7 +260,7 @@
       return new THREE.Box3().setFromObject(m);
     });
 
-    console.log('[WORLD] Built Pro Shop from STL data: '
+    console.log('[WORLD] Built Pro Shop from OBJ data: '
       + collidables.length + ' collidable objects');
 
     return { collidables: boxes };
