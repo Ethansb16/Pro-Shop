@@ -22,7 +22,7 @@
 
 ### Content System
 
-- [ ] **CON-01**: Guide content from `proshop-guide (8).html` is embedded in the game at build time (no server or fetch calls required)
+- [x] **CON-01**: Guide content from `proshop-guide (8).html` is embedded in the game at build time (no server or fetch calls required)
 - [ ] **CON-02**: Each interactive station opens a scrollable full-content info panel showing the complete procedure text from the guide
 - [ ] **CON-03**: Info panel closes on ESC key or a visible close button
 - [ ] **CON-04**: Player mouse/scroll works correctly while info panel is open (pointer lock released during panel)
@@ -45,8 +45,8 @@
 
 ### Delivery
 
-- [ ] **DEL-01**: Game runs by opening a single `index.html` file in Chrome, Firefox, or Edge — no server, no install, no internet connection required
-- [ ] **DEL-02**: Three.js and all dependencies are vendored locally (not loaded from CDN at runtime)
+- [x] **DEL-01**: Game runs by opening a single `index.html` file in Chrome, Firefox, or Edge — no server, no install, no internet connection required
+- [x] **DEL-02**: Three.js and all dependencies are vendored locally (not loaded from CDN at runtime)
 
 ## v2 Requirements
 
@@ -79,9 +79,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DEL-01 | Phase 1 | Pending |
-| DEL-02 | Phase 1 | Pending |
-| CON-01 | Phase 1 | Pending |
+| DEL-01 | Phase 1 | Complete (2026-03-26) |
+| DEL-02 | Phase 1 | Complete (2026-03-26) |
+| CON-01 | Phase 1 | Complete (2026-03-26) |
 | ENV-01 | Phase 2 | Pending |
 | ENV-02 | Phase 2 | Pending |
 | ENV-03 | Phase 2 | Pending |
