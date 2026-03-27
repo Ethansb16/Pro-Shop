@@ -119,12 +119,14 @@
   });
 
   // ---- Animation loop -----------------------------------------------------
-  var clock = new THREE.Clock();
+  var prevTime = performance.now();
 
   function animate() {
     requestAnimationFrame(animate);
 
-    var delta = Math.min(clock.getDelta(), 0.05); // cap at 50ms to avoid tunnelling on tab-switch
+    var now = performance.now();
+    var delta = Math.min((now - prevTime) / 1000, 0.05); // seconds, capped at 50ms
+    prevTime = now;
 
     if (controls.isLocked) {
       var fwd   = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
