@@ -39,7 +39,8 @@
     100   // far plane: 100m covers the largest room diagonal
   );
   // Spawn centre of main room (8m wide, 6m deep) at eye height
-  camera.position.set(4, PLAYER_HEIGHT, 4);
+  // Spawn in Pro Shop east side, facing north (toward counter area)
+  camera.position.set(8.0, PLAYER_HEIGHT, 13.0);
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);

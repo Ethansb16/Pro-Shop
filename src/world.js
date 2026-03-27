@@ -1,274 +1,325 @@
 // src/world.js
 // Pro Shop Training Sim — World Geometry Builder
-// Plain (non-module) script. Depends on window.THREE being loaded before this.
-// Exposes: window.buildWorld(scene) -> { collidables: THREE.Box3[] }
+// Dimensions derived from proShop.stl (inches converted to metres at 0.0254m/in)
+//
+// Coordinate mapping from STL:
+//   Three.js X  =  STL_X  * 0.0254   (west=0, east=12.28m)
+//   Three.js Y  =  STL_Z  * 0.0254   (floor=0, ceiling=4.24m)
+//   Three.js Z  = -STL_Y  * 0.0254   (north=-15.93m, south=+16.41m)
+//
+// Room layout (top-down):
+//   Back room  (west):  X = 0 .. 3.63m,  full Z range
+//   Pro Shop   (east):  X = 3.63 .. 12.28m (south section) or 3.63..6.45m (north section)
+//   Dividing wall: X = 3.63m, Z = +4.65m .. -6.15m  (with door gap at Z≈0)
+//   South outer wall:  Z = +16.41m (full width)
+//   North back wall:   Z = -15.93m (X = 0..6.45m only)
+//   East wall south:   X = 12.28m (Z = 0..+16.41m)
+//   East wall north:   X = 6.45m  (Z = -15.93..0)
+//   Ceiling:  4.24m
 
-(function() {
+(function () {
   'use strict';
 
-  // ---- World configuration (all dimensions in metres) ---------------------
-  // Adjust these when the real floor plan is provided.
-  var WORLD_CONFIG = {
-    // Main room (southwest corner at origin)
-    mainRoom: {
-      width:  8,    // X axis (east-west)
-      depth:  6,    // Z axis (south = +Z, north = 0)
-      height: 2.8   // Y axis
-    },
-    // Back room (attached to north wall of main room, centred on X)
-    backRoom: {
-      width:  4,    // X: x=2 to x=6
-      depth:  4,    // Z: z=0 to z=-4
-      height: 2.8
-    },
-    // Door gap in shared wall (x=3.5 to x=4.5 — 1m wide, full height)
-    doorGapX:    3.5,
-    doorGapWidth: 1.0,
-    // Wall thickness
-    wallT: 0.2,
-    // Player spawn (used only for documentation here; main.js sets camera)
-    spawnX: 4, spawnY: 1.7, spawnZ: 4
+  var M = 1; // already in metres
+
+  var W = {
+    // ---- Building bounds ----
+    totalW:       12.28,   // X: west wall to east wall
+    ceilH:         4.24,   // ceiling height
+    southDepth:   16.41,   // Z: 0 to +16.41m  (south / customer side)
+    northDepth:   15.93,   // Z: 0 to -15.93m  (north / staff side)
+    northWallX:    6.45,   // north back wall only spans X=0..6.45m
+    eastWallNorthX:6.45,   // east wall of north section
+
+    // ---- Dividing wall (X=3.63m, partial length) ----
+    divX:         3.63,
+    divZ_south:   4.65,    // south end  (+Z)
+    divZ_north:  -6.15,    // north end  (-Z)
+
+    // ---- Door in dividing wall ----
+    doorZcenter:  0.0,     // door centred at Z=0 (right at the counter line)
+    doorW:        1.2,
+    doorH:        2.2,
+
+    // ---- Wall thickness ----
+    T: 0.2,
   };
 
-  // ---- Helper: create a coloured box mesh, add to scene, return mesh ------
-  function makeBox(w, h, d, x, y, z, color, opts) {
+  // ---- Helpers ----------------------------------------------------------------
+
+  function box(w, h, d, cx, cy, cz, color, opts) {
     var mat = new THREE.MeshLambertMaterial({ color: color });
     if (opts) {
       if (opts.transparent !== undefined) mat.transparent = opts.transparent;
       if (opts.opacity    !== undefined) mat.opacity      = opts.opacity;
     }
     var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    mesh.position.set(x, y, z);
+    mesh.position.set(cx, cy, cz);
     return mesh;
   }
 
-  // ---- Main build function -------------------------------------------------
-  window.buildWorld = function buildWorld(scene) {
-    var collidableMeshes = []; // meshes that block the player
-    var cfg = WORLD_CONFIG;
-    var MR = cfg.mainRoom;
-    var BR = cfg.backRoom;
-    var T  = cfg.wallT;
-    var WH = MR.height; // wall height
+  function plane(w, d, cx, cy, cz, color, rotX) {
+    var mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshLambertMaterial({ color: color, side: THREE.DoubleSide })
+    );
+    mesh.rotation.x = rotX;
+    mesh.position.set(cx, cy, cz);
+    return mesh;
+  }
 
-    // Helper that adds to scene and optionally marks as collidable
-    function add(mesh, collidable) {
+  // ---- Main build function ----------------------------------------------------
+
+  window.buildWorld = function buildWorld(scene) {
+    var collidables = [];
+    var T = W.T;
+
+    function add(mesh, solid) {
       scene.add(mesh);
-      if (collidable) collidableMeshes.push(mesh);
+      if (solid) collidables.push(mesh);
       return mesh;
     }
 
-    // ---- Floors (NOT collidable — Y is locked in main.js) -----------------
-    var mainFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(MR.width, MR.depth),
-      new THREE.MeshLambertMaterial({ color: 0x666666 })
-    );
-    mainFloor.rotation.x = -Math.PI / 2;
-    mainFloor.position.set(MR.width / 2, 0, MR.depth / 2);
-    scene.add(mainFloor);
+    // =========================================================================
+    // FLOORS & CEILINGS  (not collidable — Y is locked by main.js)
+    // =========================================================================
 
-    var backFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(BR.width, BR.depth),
-      new THREE.MeshLambertMaterial({ color: 0x666666 })
-    );
-    backFloor.rotation.x = -Math.PI / 2;
-    // Back room: x=2..6, z=-4..0
-    backFloor.position.set(2 + BR.width / 2, 0, -(BR.depth / 2));
-    scene.add(backFloor);
+    // Full south-section floor (Z=0..+16.41m, full width)
+    add(plane(W.totalW, W.southDepth,
+      W.totalW / 2, 0, W.southDepth / 2,
+      0x888888, -Math.PI / 2));
 
-    // ---- Ceilings (NOT collidable) ----------------------------------------
-    var mainCeil = new THREE.Mesh(
-      new THREE.PlaneGeometry(MR.width, MR.depth),
-      new THREE.MeshLambertMaterial({ color: 0xcccccc })
-    );
-    mainCeil.rotation.x = Math.PI / 2;
-    mainCeil.position.set(MR.width / 2, WH, MR.depth / 2);
-    scene.add(mainCeil);
+    // Full north-section floor (Z=0..-15.93m, X=0..6.45m)
+    add(plane(W.northWallX, W.northDepth,
+      W.northWallX / 2, 0, -W.northDepth / 2,
+      0x888888, -Math.PI / 2));
 
-    var backCeil = new THREE.Mesh(
-      new THREE.PlaneGeometry(BR.width, BR.depth),
-      new THREE.MeshLambertMaterial({ color: 0xcccccc })
-    );
-    backCeil.rotation.x = Math.PI / 2;
-    backCeil.position.set(2 + BR.width / 2, WH, -(BR.depth / 2));
-    scene.add(backCeil);
+    // Ceilings
+    add(plane(W.totalW, W.southDepth,
+      W.totalW / 2, W.ceilH, W.southDepth / 2,
+      0xdddddd, Math.PI / 2));
+    add(plane(W.northWallX, W.northDepth,
+      W.northWallX / 2, W.ceilH, -W.northDepth / 2,
+      0xdddddd, Math.PI / 2));
 
-    // ---- Main room outer walls (collidable) --------------------------------
-    // South wall: full 8m wide, z ~ MR.depth (centred at z = MR.depth + T/2)
-    var southWall = makeBox(MR.width, WH, T,
-      MR.width / 2, WH / 2, MR.depth + T / 2,
-      0x999999);
-    southWall.userData.stationId = null;
-    add(southWall, true);
+    // =========================================================================
+    // OUTER WALLS  (collidable)
+    // =========================================================================
 
-    // East wall: full depth, x ~ MR.width
-    var eastWall = makeBox(T, WH, MR.depth + T,
-      MR.width + T / 2, WH / 2, MR.depth / 2,
-      0x999999);
-    eastWall.userData.stationId = null;
-    add(eastWall, true);
+    var WH = W.ceilH;
 
-    // West wall: full depth, x ~ 0
-    var westWall = makeBox(T, WH, MR.depth + T,
-      -T / 2, WH / 2, MR.depth / 2,
-      0x999999);
-    westWall.userData.stationId = null;
-    add(westWall, true);
+    // --- West wall: X=0, full Z range ---
+    var westZspan = W.southDepth + W.northDepth; // 32.34m
+    add(box(T, WH, westZspan,
+      -T / 2, WH / 2, (W.southDepth - W.northDepth) / 2,
+      0xaaaaaa), true);
 
-    // North wall of main room — two segments flanking door gap
-    // Door gap: x = 3.5 to 4.5 (1m wide), centred on 8m wall
-    var doorL = cfg.doorGapX;                       // 3.5
-    var doorR = cfg.doorGapX + cfg.doorGapWidth;    // 4.5
+    // --- South wall: Z=+16.41m, full width ---
+    add(box(W.totalW, WH, T,
+      W.totalW / 2, WH / 2, W.southDepth + T / 2,
+      0xaaaaaa), true);
 
-    // Left segment: x = 0 to doorL = 3.5 (centre at 1.75)
-    var northWallLeft = makeBox(doorL, WH, T,
-      doorL / 2, WH / 2, -T / 2,
-      0x999999);
-    northWallLeft.userData.stationId = null;
-    add(northWallLeft, true);
+    // --- North back wall: Z=-15.93m, X=0..6.45m only ---
+    add(box(W.northWallX, WH, T,
+      W.northWallX / 2, WH / 2, -W.northDepth - T / 2,
+      0xaaaaaa), true);
 
-    // Right segment: x = doorR to 8 = 4.5 to 8 (centre at 6.25)
-    var northWallRight = makeBox(MR.width - doorR, WH, T,
-      doorR + (MR.width - doorR) / 2, WH / 2, -T / 2,
-      0x999999);
-    northWallRight.userData.stationId = null;
-    add(northWallRight, true);
+    // --- East wall south section: X=12.28m, Z=0..+16.41m ---
+    add(box(T, WH, W.southDepth,
+      W.totalW + T / 2, WH / 2, W.southDepth / 2,
+      0xaaaaaa), true);
 
-    // ---- Back room walls (collidable) -------------------------------------
-    // Back room spans x=2..6, z=-4..0
-    // West connecting wall: x=2, z=0 to z=-4 (fills gap from main room x=0..2)
-    // Actually: the west side of back room outer wall
-    var backWestWall = makeBox(T, WH, BR.depth,
-      2 - T / 2, WH / 2, -(BR.depth / 2),
-      0x999999);
-    backWestWall.userData.stationId = null;
-    add(backWestWall, true);
+    // --- East wall north section: X=6.45m, Z=0..-15.93m ---
+    add(box(T, WH, W.northDepth,
+      W.northWallX + T / 2, WH / 2, -W.northDepth / 2,
+      0xaaaaaa), true);
 
-    // East connecting wall: x=6
-    var backEastWall = makeBox(T, WH, BR.depth,
-      6 + T / 2, WH / 2, -(BR.depth / 2),
-      0x999999);
-    backEastWall.userData.stationId = null;
-    add(backEastWall, true);
+    // --- Step wall: closes the L-shape at Z=0, X=6.45..12.28m ---
+    // (the east side of the Pro Shop doesn't extend into the north section)
+    var stepW = W.totalW - W.northWallX; // 5.83m
+    add(box(stepW, WH, T,
+      W.northWallX + stepW / 2, WH / 2, -T / 2,
+      0xaaaaaa), true);
 
-    // North wall of back room: z=-4, full 4m wide
-    var backNorthWall = makeBox(BR.width, WH, T,
-      2 + BR.width / 2, WH / 2, -(BR.depth) - T / 2,
-      0x999999);
-    backNorthWall.userData.stationId = null;
-    add(backNorthWall, true);
+    // =========================================================================
+    // DIVIDING WALL  (X=3.63m, partial — Z = +4.65m down to -6.15m, with door)
+    // =========================================================================
 
-    // Closing segments on north wall of main room:
-    // Left of back room: x=0 to x=2 (already covered by northWallLeft which goes to x=3.5)
-    // Right of back room: x=6 to x=8 (already covered by northWallRight which goes from x=4.5)
-    // Both are already blocked — no extra segments needed.
+    var divLen = W.divZ_south - W.divZ_north; // total 10.8m
+    var doorHalf = W.doorW / 2;
+    var doorZc   = W.doorZcenter;
 
-    // ---- Main room fixtures (collidable) ----------------------------------
+    // South segment of dividing wall: Z = doorZcenter+doorHalf .. divZ_south
+    var divSouthLen = W.divZ_south - (doorZc + doorHalf);
+    if (divSouthLen > 0.01) {
+      add(box(T, WH, divSouthLen,
+        W.divX, WH / 2, doorZc + doorHalf + divSouthLen / 2,
+        0xbbbbbb), true);
+    }
 
-    // Front counter (dark, long desk near south wall)
-    // 3m wide x 1m tall x 0.6m deep; front face near z=5.5, centred around x=2.5
-    var counter = makeBox(3.2, 1.0, 0.6,
-      2.5, 0.5, 5.1,
-      0x2a2a2a);
-    counter.userData.stationId = null;
-    add(counter, true);
+    // North segment: Z = divZ_north .. doorZcenter-doorHalf
+    var divNorthLen = (doorZc - doorHalf) - W.divZ_north;
+    if (divNorthLen > 0.01) {
+      add(box(T, WH, divNorthLen,
+        W.divX, WH / 2, W.divZ_north + divNorthLen / 2,
+        0xbbbbbb), true);
+    }
 
-    // Glass display case (adjacent to counter, slightly taller, transparent)
-    var glassCase = makeBox(1.5, 1.2, 0.5,
-      4.8, 0.6, 5.1,
-      0xaaddff,
-      { transparent: true, opacity: 0.4 });
-    glassCase.userData.stationId = null;
-    add(glassCase, true);
+    // Door header (above door gap, full thickness)
+    var headerH = WH - W.doorH;
+    if (headerH > 0.01) {
+      add(box(T, headerH, W.doorW,
+        W.divX, W.doorH + headerH / 2, doorZc,
+        0xbbbbbb), true);
+    }
 
-    // Staff desk (behind counter, east side)
-    var staffDesk = makeBox(1.5, 0.75, 0.7,
-      6.5, 0.375, 4.3,
-      0x4a3728);
-    staffDesk.userData.stationId = null;
-    add(staffDesk, true);
+    // =========================================================================
+    // PRO SHOP FIXTURES (east room, X = 3.63..12.28m)
+    // =========================================================================
 
-    // Lock cabinet (west wall, wall-mounted — y~1.5 centre, against x=0 wall)
-    var lockCabinet = makeBox(0.6, 1.0, 0.3,
-      0.25, 1.5, 3.5,
-      0x888888);
-    lockCabinet.userData.stationId = null;
-    add(lockCabinet, true);
+    // --- Service counter (south section, along south wall facing customers) ---
+    // Long counter: X=3.8..10.5m, Z=14.8..15.8m, H=0.9m
+    add(box(6.7, 0.9, 0.8,
+      7.15, 0.45, 15.3,
+      0x444444), true);
 
-    // Policy board A (east wall, mounted at eye height)
-    var policyBoardA = makeBox(0.8, 1.2, 0.05,
-      7.9, 1.6, 2.0,
-      0xf0e8d0);
-    policyBoardA.userData.stationId = null;
-    add(policyBoardA, true);
+    // Under-counter cabinets (below counter top, decorative dark boxes)
+    add(box(6.7, 0.5, 0.75,
+      7.15, 0.25, 15.35,
+      0x333333), false);
 
-    // Policy board B (adjacent to A, slightly offset)
-    var policyBoardB = makeBox(0.8, 1.2, 0.05,
-      7.9, 1.6, 3.2,
-      0xf0e8d0);
-    policyBoardB.userData.stationId = null;
-    add(policyBoardB, true);
+    // --- Glass display case (adjacent to counter, customer-side) ---
+    // X=10.6..12.0m, Z=14.7..15.7m, H=1.1m  (semi-transparent)
+    add(box(1.4, 1.1, 0.8,
+      11.3, 0.55, 15.2,
+      0xaaddff, { transparent: true, opacity: 0.45 }), true);
 
-    // Wall-mounted TV (south wall, high up)
-    var tv = makeBox(1.2, 0.7, 0.05,
-      4.5, 2.0, 5.97,
-      0x111111);
-    tv.userData.stationId = null;
-    add(tv, true);
+    // --- POS computer terminal (on counter, east side) ---
+    // Monitor
+    add(box(0.5, 0.4, 0.05,
+      9.0, 1.1, 15.0,
+      0x222222), false);
+    // Base
+    add(box(0.3, 0.05, 0.2,
+      9.0, 0.92, 15.0,
+      0x333333), false);
 
-    // ---- Back room fixtures (collidable) ----------------------------------
+    // --- Wire rack / equipment display (black metal frame shelving) ---
+    // From image: open-frame wire shelving unit near centre of Pro Shop
+    // Placed at X=4.5..5.5m, Z=8..10m, H=1.8m
+    add(box(1.0, 1.8, 2.0,
+      5.0, 0.9, 9.0,
+      0x222222), true);
 
-    // Equipment shelves (along north wall of back room, z = -4)
-    var shelves1 = makeBox(2.0, 2.0, 0.4,
-      3.0, 1.0, -3.8,
-      0x888888);
-    shelves1.userData.stationId = null;
-    add(shelves1, true);
+    // --- Lock cabinet on dividing wall (west face of Pro Shop, north section) ---
+    // Tall narrow cabinet at X≈3.8m, Z≈-3m, against dividing wall
+    add(box(0.5, 1.8, 0.4,
+      3.9, 0.9, -3.0,
+      0x777777), true);
 
-    // Second equipment shelf unit (adjacent)
-    var shelves2 = makeBox(1.5, 2.0, 0.4,
-      4.75, 1.0, -3.8,
-      0x777777);
-    shelves2.userData.stationId = null;
-    add(shelves2, true);
+    // --- TV (mounted on east wall, south section) ---
+    // From STL clusters 9-13 at X=11.82m, Z≈+9.55m
+    add(box(1.5, 0.8, 0.1,
+      12.2, 2.8, 9.55,
+      0x111111), false);
 
-    // Washer (east side, against east wall x=6)
-    var washer = makeBox(0.7, 0.9, 0.7,
-      5.65, 0.45, -2.0,
-      0xcccccc);
-    washer.userData.stationId = null;
-    add(washer, true);
+    // --- Lock/key boards (east wall, south section) ---
+    // Cluster at Z≈+6.86m (board with hooks/keys)
+    add(box(0.08, 1.6, 2.6,
+      12.2, 1.8, 6.86,
+      0x8B4513), false);
 
-    // Dryer (next to washer)
-    var dryer = makeBox(0.7, 0.9, 0.7,
-      5.65, 0.45, -1.1,
-      0xdddddd);
-    dryer.userData.stationId = null;
-    add(dryer, true);
+    // Second board/panel at Z≈+10.32m
+    add(box(0.08, 1.2, 2.4,
+      12.2, 1.6, 10.32,
+      0xf0e8d0), false);
 
-    // Lost and found bin (southwest corner of back room)
-    var lostFound = makeBox(0.6, 0.5, 0.6,
-      2.35, 0.25, -3.65,
-      0xcc8800);
-    lostFound.userData.stationId = null;
-    add(lostFound, true);
+    // Third panel at Z≈+3.16m (schedule or policy board)
+    add(box(0.08, 1.2, 2.4,
+      12.2, 1.6, 3.16,
+      0xf0e8d0), false);
 
-    // Tall gray cabinet (west wall of back room, against x=2 wall)
-    var tallCabinet = makeBox(0.6, 2.0, 0.4,
-      2.35, 1.0, -1.5,
-      0x999999);
-    tallCabinet.userData.stationId = null;
-    add(tallCabinet, true);
+    // --- Staff desk / workstation (Pro Shop north section, near counter wall) ---
+    // Object 0 cluster centred at X=4.53m, Z=-5.64m (behind counter area)
+    add(box(2.0, 0.75, 1.0,
+      4.8, 0.375, -4.5,
+      0x5a4a38), true);
 
-    // ---- Compute AABB for all collidable meshes ----------------------------
+    // Computer monitor on desk
+    add(box(0.5, 0.35, 0.05,
+      4.8, 1.1, -4.5,
+      0x222222), false);
+
+    // --- East-side shelving (Pro Shop, far south-east corner) ---
+    // Object 4: X=11.31m, Z=+14m, size 1.29×3.10×2.91m
+    add(box(1.3, 2.9, 3.1,
+      11.3, 1.45, 14.0,
+      0x888888), true);
+
+    // South entrance objects (Z≈+16m area, objects 6,7)
+    // Small items near south wall — lost-and-found / fee item bins
+    add(box(2.2, 0.9, 0.8,
+      5.7, 0.45, 16.1,
+      0xcc8800), true);
+    add(box(2.2, 0.9, 0.8,
+      9.0, 0.45, 16.1,
+      0x888888), true);
+
+    // =========================================================================
+    // BACK ROOM FIXTURES (west room, X = 0..3.63m)
+    // =========================================================================
+
+    // --- Main equipment shelving row (along west wall, north section) ---
+    // STL cluster 1: centre X=0.59m, Z=-12.26m, W=1.21m, D=7.35m, H=2.53m
+    // Three large matching shelf units spanning Z=-8.59m to Z=-15.93m
+    var shelfW = 1.2, shelfH = 2.5, shelfD = 2.3;
+    var shelfX = 0.6;
+    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -9.5,  0x999999), true);
+    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -12.0, 0x888888), true);
+    add(box(shelfW, shelfH, shelfD, shelfX, shelfH/2, -14.5, 0x777777), true);
+
+    // --- Washer & dryer (back room, mid-north, near west wall) ---
+    // STL cluster 2: centre X=0.71m, Z=-6.62m, W=0.98m, D=2.69m, H=1.97m
+    add(box(0.7, 1.0, 0.7,  // washer
+      0.35, 0.5, -5.5,
+      0xdddddd), true);
+    add(box(0.7, 1.0, 0.7,  // dryer
+      0.35, 0.5, -6.3,
+      0xcccccc), true);
+
+    // Washer/dryer top panels
+    add(box(0.7, 0.05, 1.5,
+      0.35, 1.0, -5.9,
+      0xeeeeee), false);
+
+    // --- Corner cabinets / tall storage (south-west area of back room) ---
+    // Object 3 / object 8 area: X=0.57m, Z≈-10m range
+    add(box(0.5, 2.0, 0.5,
+      0.3, 1.0, -2.5,
+      0x666666), true);
+
+    add(box(0.5, 2.0, 0.5,
+      0.3, 1.0, -3.5,
+      0x666666), true);
+
+    // --- Work table / bench (centre of back room, south section) ---
+    add(box(1.0, 0.9, 0.6,
+      1.8, 0.45, 1.5,
+      0x8B7355), true);
+
+    // =========================================================================
+    // COLLIDABLE AABB LIST
+    // =========================================================================
+
     scene.updateMatrixWorld();
-    var collidables = collidableMeshes.map(function(mesh) {
-      return new THREE.Box3().setFromObject(mesh);
+    var boxes = collidables.map(function (m) {
+      return new THREE.Box3().setFromObject(m);
     });
 
-    console.log('[WORLD] Built world: ' + collidableMeshes.length + ' collidable meshes');
+    console.log('[WORLD] Built Pro Shop from STL data: '
+      + collidables.length + ' collidable objects');
 
-    return { collidables: collidables };
+    return { collidables: boxes };
   };
 
-})();
+}());
