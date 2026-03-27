@@ -1,42 +1,56 @@
 // src/main.js
-// Pro Shop Training Sim — Phase 1 Scaffold
-// Plain (non-module) script. Depends on window.THREE (vendor/three.bundle.js)
-// and window.GUIDE_HTML (src/content.js) being loaded before this script.
-//
-// Phase 1 goal: Prove the technical foundation works from file://:
-//   - Three.js renders a 3D canvas
-//   - All 10 guide content sections are accessible via DOMParser
-//   - Resize and HiDPI handling works
+// Pro Shop Training Sim — Phase 2 Game Loop
+// Plain (non-module) script. Depends on:
+//   window.THREE              (vendor/three.bundle.js)
+//   window.GUIDE_HTML         (src/content.js)
+//   window.buildWorld         (src/world.js)
+//   window.resolveCollisions  (src/collision.js)
 
 (function() {
   'use strict';
 
-  // ---- Sanity check: verify dependencies are loaded ----------------------
+  // ---- Dependency check ---------------------------------------------------
   if (typeof THREE === 'undefined') {
-    console.error('[SCAFFOLD] FATAL: THREE global not found. Check vendor/three.bundle.js is loaded.');
+    console.error('[GAME] FATAL: THREE global not found. Check vendor/three.bundle.js is loaded.');
+    return;
+  }
+  if (typeof buildWorld !== 'function') {
+    console.error('[GAME] FATAL: buildWorld not found. Check src/world.js is loaded before main.js.');
+    return;
+  }
+  if (typeof resolveCollisions !== 'function') {
+    console.error('[GAME] FATAL: resolveCollisions not found. Check src/collision.js is loaded before main.js.');
     return;
   }
 
-  // ---- Scene setup -------------------------------------------------------
+  // ---- Constants ----------------------------------------------------------
+  var SPEED         = 5.0;   // metres per second
+  var PLAYER_HEIGHT = 1.7;   // eye height metres
+
+  // ---- Scene setup --------------------------------------------------------
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x222222);
+  scene.background = new THREE.Color(0x87CEEB); // light sky blue for indoor visibility
 
-  // ---- Camera ------------------------------------------------------------
+  // ---- Camera -------------------------------------------------------------
   var camera = new THREE.PerspectiveCamera(
-    75,                                     // FOV
-    window.innerWidth / window.innerHeight, // aspect
-    0.1,                                    // near
-    1000                                    // far
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100   // far plane: 100m covers the largest room diagonal
   );
-  camera.position.set(0, 1.6, 3); // eye height ~1.6m, pulled back 3m
+  // Spawn centre of main room (8m wide, 6m deep) at eye height
+  camera.position.set(4, PLAYER_HEIGHT, 4);
 
-  // ---- Renderer ----------------------------------------------------------
+  // Camera must be in the scene for PointerLockControls r183 (no getObject())
+  scene.add(camera);
+
+  // ---- Renderer -----------------------------------------------------------
   var renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.body.appendChild(renderer.domElement);
 
-  // ---- Lighting ----------------------------------------------------------
+  // ---- Lighting -----------------------------------------------------------
   var ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
   scene.add(ambientLight);
 
@@ -44,23 +58,59 @@
   dirLight.position.set(5, 10, 5);
   scene.add(dirLight);
 
-  // ---- Proof-of-life: green box ------------------------------------------
-  var box = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshLambertMaterial({ color: 0x44aa88 })
-  );
-  box.position.y = 0.5; // sit on the floor
-  scene.add(box);
+  // Additional point light for counter area illumination
+  var counterLight = new THREE.PointLight(0xffffff, 0.4, 20);
+  counterLight.position.set(4, 2.5, 3);
+  scene.add(counterLight);
 
-  // ---- Floor -------------------------------------------------------------
-  var floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 10),
-    new THREE.MeshLambertMaterial({ color: 0x888888 })
-  );
-  floor.rotation.x = -Math.PI / 2; // rotate flat
-  scene.add(floor);
+  // ---- Build world --------------------------------------------------------
+  var world      = buildWorld(scene);
+  var collidables = world.collidables;
 
-  // ---- Resize handler ----------------------------------------------------
+  // ---- PointerLockControls ------------------------------------------------
+  var controls = new PointerLockControls(camera, renderer.domElement);
+
+  var overlay = document.getElementById('overlay');
+
+  controls.addEventListener('lock', function() {
+    overlay.style.display = 'none';
+  });
+
+  controls.addEventListener('unlock', function() {
+    overlay.style.display = 'flex';
+  });
+
+  // Click on the canvas or overlay to request pointer lock
+  renderer.domElement.addEventListener('click', function() {
+    if (!controls.isLocked) {
+      controls.lock();
+    }
+  });
+
+  overlay.addEventListener('click', function() {
+    if (!controls.isLocked) {
+      controls.lock();
+    }
+  });
+
+  // ---- WASD key state -----------------------------------------------------
+  var keys = { w: false, a: false, s: false, d: false };
+
+  document.addEventListener('keydown', function(e) {
+    if (e.code === 'KeyW') keys.w = true;
+    if (e.code === 'KeyA') keys.a = true;
+    if (e.code === 'KeyS') keys.s = true;
+    if (e.code === 'KeyD') keys.d = true;
+  });
+
+  document.addEventListener('keyup', function(e) {
+    if (e.code === 'KeyW') keys.w = false;
+    if (e.code === 'KeyA') keys.a = false;
+    if (e.code === 'KeyS') keys.s = false;
+    if (e.code === 'KeyD') keys.d = false;
+  });
+
+  // ---- Resize handler -----------------------------------------------------
   window.addEventListener('resize', function() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -68,22 +118,42 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   });
 
-  // ---- Animation loop ----------------------------------------------------
+  // ---- Animation loop -----------------------------------------------------
+  var clock = new THREE.Clock();
+
   function animate() {
     requestAnimationFrame(animate);
+
+    var delta = Math.min(clock.getDelta(), 0.05); // cap at 50ms to avoid tunnelling on tab-switch
+
+    if (controls.isLocked) {
+      var fwd   = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+      var right = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+
+      if (fwd   !== 0) controls.moveForward(fwd   * SPEED * delta);
+      if (right !== 0) controls.moveRight  (right * SPEED * delta);
+
+      // Resolve collisions after movement
+      resolveCollisions(camera, collidables, PLAYER_HEIGHT);
+
+      // Lock Y every frame — no jumping, no gravity needed for v1
+      camera.position.y = PLAYER_HEIGHT;
+    }
+
     renderer.render(scene, camera);
   }
+
   animate();
 
-  // ---- Guide content verification (CON-01) -------------------------------
+  // ---- Guide content verification (CON-01 — Phase 1 regression check) ----
   (function verifyGuideContent() {
     if (typeof GUIDE_HTML !== 'string' || GUIDE_HTML.length === 0) {
       console.error('[SCAFFOLD] GUIDE_HTML is missing or empty');
       return;
     }
     var parser = new DOMParser();
-    var doc = parser.parseFromString(GUIDE_HTML, 'text/html');
-    var ids = [
+    var doc    = parser.parseFromString(GUIDE_HTML, 'text/html');
+    var ids    = [
       'tab-fusion',
       'tab-rentals',
       'tab-locks',
@@ -101,7 +171,6 @@
       if (!el || el.innerHTML.trim().length === 0) {
         console.error('[SCAFFOLD] MISSING or EMPTY section: ' + id);
       } else {
-        console.log('[SCAFFOLD] OK: ' + id + ' (' + el.innerHTML.length + ' chars)');
         ok++;
       }
     });
@@ -111,10 +180,9 @@
     }
   })();
 
-  // ---- Scaffold status log -----------------------------------------------
-  console.log('[SCAFFOLD] Three.js r' + THREE.REVISION + ' loaded');
-  console.log('[SCAFFOLD] PointerLockControls available:', typeof PointerLockControls === 'function');
-  console.log('[SCAFFOLD] Renderer size:', renderer.domElement.width, 'x', renderer.domElement.height);
-  console.log('[SCAFFOLD] Device pixel ratio:', window.devicePixelRatio, '(capped at 2)');
+  // ---- Startup log --------------------------------------------------------
+  console.log('[GAME] Pro Shop Training Sim loaded');
+  console.log('[GAME] Three.js r' + THREE.REVISION);
+  console.log('[GAME] Collidables:', collidables.length);
 
 })();
