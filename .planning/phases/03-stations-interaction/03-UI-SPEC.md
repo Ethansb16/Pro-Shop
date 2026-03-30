@@ -31,6 +31,8 @@ created: 2026-03-30
 
 **Rationale (from CLAUDE.md):** No external fonts or assets at runtime. All UI must use system fonts. No build toolchain. No React component libraries.
 
+**Focal point:** The info panel inner card is the primary visual anchor when the panel is open. All other UI elements (overlay, proximity prompt) are suppressed while the panel is visible.
+
 ---
 
 ## Spacing Scale
@@ -39,16 +41,15 @@ Declared values (multiples of 4):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Close button padding vertical (6px rounds to this tier — see exception) |
-| sm | 8px | Compact inline gaps |
-| md | 16px | Default element spacing; overlay instruction line margin-top |
+| xs | 4px | Compact inline gaps |
+| sm | 8px | Close button padding vertical; prompt padding vertical |
+| md | 16px | Default element spacing; overlay instruction line margin-top; close button padding horizontal; prompt padding horizontal |
 | lg | 24px | Panel inner container padding (2rem = 32px — see exception below) |
 | xl | 32px | Panel inner padding (from RESEARCH.md: `padding:2rem`) |
 | 2xl | 48px | Not used in Phase 3 |
 | 3xl | 64px | Not used in Phase 3 |
 
 Exceptions:
-- Close button: `padding: 6px 14px` — 6px vertical is off-scale by 2px, preserved from RESEARCH.md pattern because the button must remain compact and visually distinct at the top of the panel without requiring custom spacing tokens
 - Panel outer padding: `2rem` = 32px (xl token) — confirmed from RESEARCH.md panel.js pattern
 - Overlay line spacing: `margin-top: 12px` (from index.html) and `margin-top: 8px` (from index.html) — 8px is on-scale; 12px is off-scale but locked by existing Phase 1 output
 
@@ -61,13 +62,13 @@ All text is rendered in plain DOM overlays. No canvas text rendering.
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Panel body | 15px | 400 (regular) | 1.6 | Guide content inside info panel (from RESEARCH.md: `font-size:15px; line-height:1.6`) |
-| Close button label | 14px | 400 (regular) | 1.0 (single-line) | Close button text inside panel (from RESEARCH.md: `font-size:14px`) |
+| Close button label | 13px | 400 (regular) | 1.0 (single-line) | Close button text inside panel — visually distinct from 15px body text |
 | Proximity prompt | 16px | 400 (regular) | 1.0 (single-line) | "Press E to open: [label]" — on-screen HUD text |
 | Overlay heading | 24px | 400 (regular) | 1.0 (single-line) | "Pro Shop Training Sim" title on click-to-start overlay (from index.html) |
 
 Font family for all elements: `sans-serif` (system font stack — from CLAUDE.md and index.html).
 
-Two weights in use: 400 regular only. No bold weight introduced in Phase 3.
+One weight in use: 400 regular only. No bold weight introduced in Phase 3.
 
 ---
 
@@ -124,14 +125,14 @@ Phase 3 introduces three new DOM components. All are created via `document.creat
 
 | Property | Value | Source |
 |----------|-------|--------|
-| Label | `Close (ESC)` | RESEARCH.md |
+| Label | `Close Panel (ESC)` | RESEARCH.md — updated to verb+noun pattern |
 | Position | `position: sticky; top: 0; float: right` | RESEARCH.md |
 | Background | `#333333` | RESEARCH.md |
 | Color | `#ffffff` | RESEARCH.md |
 | Border | `none` | RESEARCH.md |
-| Padding | `6px 14px` | RESEARCH.md |
+| Padding | `8px 16px` | on-scale (sm vertical / md horizontal) |
 | Border-radius | `4px` | RESEARCH.md |
-| Font size | `14px` | RESEARCH.md |
+| Font size | `13px` | visually distinct from 15px body text |
 | Cursor | `pointer` | RESEARCH.md |
 
 ### 3. Proximity Prompt (`#interact-prompt`)
@@ -231,7 +232,7 @@ This prevents the overlay from appearing over an open panel when `controls.unloc
 | Element | Copy | Source |
 |---------|------|--------|
 | Primary CTA (prompt) | `Press E to open: [Station Label]` | RESEARCH.md |
-| Close button | `Close (ESC)` | RESEARCH.md |
+| Close button | `Close Panel (ESC)` | RESEARCH.md — updated to verb+noun pattern |
 | Overlay heading | `Pro Shop Training Sim` | index.html (Phase 1 — do not change) |
 | Overlay CTA | `Click to start` | index.html (Phase 1 — pre-panel state) |
 | Overlay resume CTA | `Click to resume` | RESEARCH.md (post-close state) |
