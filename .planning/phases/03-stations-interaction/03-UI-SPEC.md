@@ -37,13 +37,13 @@ created: 2026-03-30
 
 ## Spacing Scale
 
-Declared values (multiples of 4):
+Declared values (multiples of 4) — Phase 3 active scale:
 
 | Token | Value | Usage |
 |-------|-------|-------|
 | xs | 4px | Compact inline gaps |
-| sm | 8px | Close button padding vertical; prompt padding vertical |
-| md | 16px | Default element spacing; overlay instruction line margin-top; close button padding horizontal; prompt padding horizontal |
+| sm | 8px | Close button padding vertical; prompt padding vertical; overlay instruction line margin-top (from index.html) |
+| md | 16px | Default element spacing; overlay instruction line margin-top (first item, from index.html); close button padding horizontal; prompt padding horizontal |
 | lg | 24px | Panel inner container padding (2rem = 32px — see exception below) |
 | xl | 32px | Panel inner padding (from RESEARCH.md: `padding:2rem`) |
 | 2xl | 48px | Not used in Phase 3 |
@@ -51,7 +51,18 @@ Declared values (multiples of 4):
 
 Exceptions:
 - Panel outer padding: `2rem` = 32px (xl token) — confirmed from RESEARCH.md panel.js pattern
-- Overlay line spacing: `margin-top: 12px` (from index.html) and `margin-top: 8px` (from index.html) — 8px is on-scale; 12px is off-scale but locked by existing Phase 1 output
+
+---
+
+> **Pre-existing Phase 1 values — not owned by Phase 3**
+>
+> The following spacing value exists in `index.html` as written by Phase 1. Phase 3 does NOT introduce, modify, or reference this value. It is documented here for audit transparency only.
+>
+> | Value | Location | Owner |
+> |-------|----------|-------|
+> | `margin-top: 12px` | `index.html` overlay line spacing | Phase 1 — locked, do not change |
+>
+> `12px` is off the 4-point scale. It was established by Phase 1 output before this spacing contract existed. Phase 3 code must not write or depend on `12px` for any new element.
 
 ---
 
