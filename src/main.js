@@ -36,8 +36,17 @@
   }
 
   // ---- Constants ----------------------------------------------------------
-  var SPEED         = 5.0;   // metres per second
-  var PLAYER_HEIGHT = 1.7;   // eye height metres
+  var SPEED              = 5.0;   // metres per second
+  var PLAYER_HEIGHT      = 1.7;   // eye height metres
+  var GRAVITY            = -18;   // m/s²
+  var JUMP_SPEED         = 7;     // m/s
+  var CROUCH_HEIGHT      = 1.0;   // eye height when crouched
+  var CROUCH_SPEED_FACTOR = 0.6;
+
+  // ---- Physics state ------------------------------------------------------
+  var velocityY  = 0;
+  var isOnGround = false;
+  var crouching  = false;
 
   // ---- Scene setup --------------------------------------------------------
   var scene = new THREE.Scene();
@@ -56,6 +65,35 @@
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);
+
+  // ---- First-person body (visible when looking down) ----------------------
+  var shirtMat = new THREE.MeshLambertMaterial({ color: 0x2d8a2d });
+  var pantsMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
+
+  // Torso
+  var torso = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 0.2), shirtMat);
+  torso.position.set(0, -0.8, 0);
+  camera.add(torso);
+
+  // Left arm
+  var leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.45, 0.15), shirtMat);
+  leftArm.position.set(-0.3, -0.8, 0);
+  camera.add(leftArm);
+
+  // Right arm
+  var rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.45, 0.15), shirtMat);
+  rightArm.position.set(0.3, -0.8, 0);
+  camera.add(rightArm);
+
+  // Left leg
+  var leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.5, 0.18), pantsMat);
+  leftLeg.position.set(-0.12, -1.35, 0);
+  camera.add(leftLeg);
+
+  // Right leg
+  var rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.5, 0.18), pantsMat);
+  rightLeg.position.set(0.12, -1.35, 0);
+  camera.add(rightLeg);
 
   // ---- Renderer -----------------------------------------------------------
   var renderer = new THREE.WebGLRenderer({ antialias: true });
