@@ -5,7 +5,7 @@ milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
 last_updated: "2026-04-09T18:37:21.722Z"
-last_activity: 2026-04-09
+last_activity: 2026-04-09 - Completed quick task 260409-gty: first-person body, jump, crouch
 progress:
   total_phases: 4
   completed_phases: 2
@@ -76,6 +76,12 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 None yet.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260409-gty | First-person body (green shirt/black pants), jump (Space), crouch (C) | 2026-04-09 | c10d660 | [260409-gty-add-first-person-visible-body-green-shir](.planning/quick/260409-gty-add-first-person-visible-body-green-shir/) |
 
 ### Blockers/Concerns
 
