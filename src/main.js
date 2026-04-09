@@ -172,6 +172,7 @@
 
   // E key: open station panel when locked and not already in panel
   // ESC key: close panel if open (ESC-while-locked is handled by browser -> unlock event)
+  // Space: jump from ground; C: toggle crouch
   document.addEventListener('keydown', function (e) {
     if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen) {
       var station = window.getNearbyStation(camera.position);
@@ -181,6 +182,12 @@
     }
     if (e.code === 'Escape' && window._panelOpen) {
       window.closePanel();
+    }
+    if (e.code === 'Space' && controls.isLocked && isOnGround && !window._panelOpen) {
+      velocityY = JUMP_SPEED;
+    }
+    if (e.code === 'KeyC' && controls.isLocked && !window._panelOpen) {
+      crouching = !crouching;
     }
   });
 
@@ -203,17 +210,36 @@
     prevTime = now;
 
     if (controls.isLocked) {
+      var effectiveSpeed = SPEED * (crouching ? CROUCH_SPEED_FACTOR : 1.0);
       var fwd   = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
       var right = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
 
-      if (fwd   !== 0) controls.moveForward(fwd   * SPEED * delta);
-      if (right !== 0) controls.moveRight  (right * SPEED * delta);
+      if (fwd   !== 0) controls.moveForward(fwd   * effectiveSpeed * delta);
+      if (right !== 0) controls.moveRight  (right * effectiveSpeed * delta);
 
       // Resolve collisions after movement
-      resolveCollisions(camera, collidables, PLAYER_HEIGHT);
+      var currentFloorHeight = crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
+      resolveCollisions(camera, collidables, currentFloorHeight);
 
-      // Lock Y every frame — no jumping, no gravity needed for v1
-      camera.position.y = PLAYER_HEIGHT;
+      // Vertical physics
+      velocityY += GRAVITY * delta;
+      camera.position.y += velocityY * delta;
+
+      if (camera.position.y <= currentFloorHeight) {
+        camera.position.y = currentFloorHeight;
+        velocityY  = 0;
+        isOnGround = true;
+      } else {
+        isOnGround = false;
+      }
+
+      // Scale body parts when crouching
+      var bodyScale = crouching ? 0.7 : 1.0;
+      torso.scale.y    = bodyScale;
+      leftArm.scale.y  = bodyScale;
+      rightArm.scale.y = bodyScale;
+      leftLeg.scale.y  = bodyScale;
+      rightLeg.scale.y = bodyScale;
     }
 
     // Proximity prompt — outside controls.isLocked block to handle all states
