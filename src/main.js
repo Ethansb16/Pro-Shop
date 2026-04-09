@@ -14,12 +14,24 @@
     console.error('[GAME] FATAL: THREE global not found. Check vendor/three.bundle.js is loaded.');
     return;
   }
+  if (typeof MODEL_GLB_B64 === 'undefined' || MODEL_GLB_B64.length === 0) {
+    console.error('[GAME] FATAL: MODEL_GLB_B64 not found. Check src/model-data.js is loaded before main.js.');
+    return;
+  }
   if (typeof buildWorld !== 'function') {
     console.error('[GAME] FATAL: buildWorld not found. Check src/world.js is loaded before main.js.');
     return;
   }
   if (typeof resolveCollisions !== 'function') {
     console.error('[GAME] FATAL: resolveCollisions not found. Check src/collision.js is loaded before main.js.');
+    return;
+  }
+  if (typeof window.getNearbyStation !== 'function') {
+    console.error('[GAME] FATAL: getNearbyStation not found. Check src/stations.js is loaded before main.js.');
+    return;
+  }
+  if (typeof window.openPanel !== 'function') {
+    console.error('[GAME] FATAL: openPanel not found. Check src/panel.js is loaded before main.js.');
     return;
   }
 
@@ -78,7 +90,11 @@
   });
 
   controls.addEventListener('unlock', function() {
-    overlay.style.display = 'flex';
+    // Only show overlay if panel is NOT open — panel calls controls.unlock()
+    // internally and will show the overlay itself via closePanel()
+    if (!window._panelOpen) {
+      overlay.style.display = 'flex';
+    }
   });
 
   // Click on the canvas or overlay to request pointer lock
@@ -111,6 +127,20 @@
     if (e.code === 'KeyD') keys.d = false;
   });
 
+  // E key: open station panel when locked and not already in panel
+  // ESC key: close panel if open (ESC-while-locked is handled by browser -> unlock event)
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen) {
+      var station = window.getNearbyStation(camera.position);
+      if (station) {
+        window.openPanel(station.tabId, controls);
+      }
+    }
+    if (e.code === 'Escape' && window._panelOpen) {
+      window.closePanel();
+    }
+  });
+
   // ---- Resize handler -----------------------------------------------------
   window.addEventListener('resize', function() {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -141,6 +171,18 @@
 
       // Lock Y every frame — no jumping, no gravity needed for v1
       camera.position.y = PLAYER_HEIGHT;
+    }
+
+    // Proximity prompt — outside controls.isLocked block to handle all states
+    if (controls.isLocked && !window._panelOpen) {
+      var near = window.getNearbyStation(camera.position);
+      if (near) {
+        window.showPrompt(near.label);
+      } else {
+        window.hidePrompt();
+      }
+    } else {
+      window.hidePrompt();
     }
 
     renderer.render(scene, camera);
