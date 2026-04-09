@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Scaffold** - Vendor Three.js locally, inline guide content as JS, confirm everything works from file:// before writing any game logic
 - [ ] **Phase 2: Movement & World** - Player walks inside a recognizable Pro Shop layout with WASD + mouse-look, cannot clip through walls, pointer lock lifecycle correct
-- [ ] **Phase 3: Stations & Interaction** - All ten interactive stations placed and wired to real guide content; full E-to-open, ESC-to-close loop works
+- [x] **Phase 3: Stations & Interaction** - All ten interactive stations placed and wired to real guide content; full E-to-open, ESC-to-close loop works (completed 2026-04-09)
 - [ ] **Phase 4: Polish & Validation** - Loading screen, proximity highlights, cross-browser testing; experience is ready for staff use
 
 ## Phase Details
@@ -86,5 +86,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Scaffold | 1/1 | Complete | 2026-03-26 |
 | 2. Movement & World | 0/TBD | Not started | - |
-| 3. Stations & Interaction | 0/TBD | Not started | - |
+| 3. Stations & Interaction | 1/1 | Complete   | 2026-04-09 |
 | 4. Polish & Validation | 0/TBD | Not started | - |

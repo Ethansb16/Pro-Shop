@@ -17,31 +17,31 @@
 - [ ] **MOV-01**: Player moves with WASD keys in first-person perspective
 - [ ] **MOV-02**: Player looks around with mouse (pointer lock engaged on click)
 - [ ] **MOV-03**: Player cannot walk through walls or furniture (collision detection)
-- [ ] **MOV-04**: A "Press E to interact" prompt appears on screen when the player is near an interactive station
-- [ ] **MOV-05**: Pressing ESC closes any open info panel and/or releases pointer lock
+- [x] **MOV-04**: A "Press E to interact" prompt appears on screen when the player is near an interactive station
+- [x] **MOV-05**: Pressing ESC closes any open info panel and/or releases pointer lock
 
 ### Content System
 
 - [x] **CON-01**: Guide content from `proshop-guide (8).html` is embedded in the game at build time (no server or fetch calls required)
-- [ ] **CON-02**: Each interactive station opens a scrollable full-content info panel showing the complete procedure text from the guide
-- [ ] **CON-03**: Info panel closes on ESC key or a visible close button
-- [ ] **CON-04**: Player mouse/scroll works correctly while info panel is open (pointer lock released during panel)
+- [x] **CON-02**: Each interactive station opens a scrollable full-content info panel showing the complete procedure text from the guide
+- [x] **CON-03**: Info panel closes on ESC key or a visible close button
+- [x] **CON-04**: Player mouse/scroll works correctly while info panel is open (pointer lock released during panel)
 
 ### Interactive Stations — Main Room
 
-- [ ] **STN-01**: Fusion POS computer (at staff desk) → opens full Fusion section: Login & Exit, Setting Up "Out" Page, Checking Out Equipment, Checking In Equipment, Making Sales, Reprinting a Receipt, Inventory
-- [ ] **STN-02**: Lock cabinet → opens full Locks & Lockers section: Rental Lock Procedure, Day Use Lock Cutting (own lock), Day Use Lock Cutting (someone else's lock), Bolt Cutter Safety & Operation
-- [ ] **STN-03**: Payment terminal area → opens full Payments section: Credit/Debit Cards, Found Cash & Security
-- [ ] **STN-04**: Opening checklist board → opens full Opening Checklist
-- [ ] **STN-05**: Mid-day checklist board → opens full Mid-Day Checklist
-- [ ] **STN-06**: Closing checklist board → opens full Closing Checklist
-- [ ] **STN-07**: Scheduling board → opens full Scheduling section: Trade Board Rules, Posting to Trade Board, Picking Up / Trading a Shift
-- [ ] **STN-08**: Policy & FAQ board → opens full Policies & FAQs section: Power Outage Protocol and all other FAQs
+- [x] **STN-01**: Fusion POS computer (at staff desk) → opens full Fusion section: Login & Exit, Setting Up "Out" Page, Checking Out Equipment, Checking In Equipment, Making Sales, Reprinting a Receipt, Inventory
+- [x] **STN-02**: Lock cabinet → opens full Locks & Lockers section: Rental Lock Procedure, Day Use Lock Cutting (own lock), Day Use Lock Cutting (someone else's lock), Bolt Cutter Safety & Operation
+- [x] **STN-03**: Payment terminal area → opens full Payments section: Credit/Debit Cards, Found Cash & Security
+- [x] **STN-04**: Opening checklist board → opens full Opening Checklist
+- [x] **STN-05**: Mid-day checklist board → opens full Mid-Day Checklist
+- [x] **STN-06**: Closing checklist board → opens full Closing Checklist
+- [x] **STN-07**: Scheduling board → opens full Scheduling section: Trade Board Rules, Posting to Trade Board, Picking Up / Trading a Shift
+- [x] **STN-08**: Policy & FAQ board → opens full Policies & FAQs section: Power Outage Protocol and all other FAQs
 
 ### Interactive Stations — Back Room
 
-- [ ] **STN-09**: Equipment storage shelves → opens full Rentals & Equipment section: Damaged Equipment, Hand Wraps, Racquetball/Squash/Wallyball Courts, Washer/Dryer
-- [ ] **STN-10**: Fee / lost & found area → opens full Fees, Lost & Abandoned Items section: Late Fee (Opener), Pick-Up Fee (Closer), Paying Fees, Blocking Checkout, Abandoned Items
+- [x] **STN-09**: Equipment storage shelves → opens full Rentals & Equipment section: Damaged Equipment, Hand Wraps, Racquetball/Squash/Wallyball Courts, Washer/Dryer
+- [x] **STN-10**: Fee / lost & found area → opens full Fees, Lost & Abandoned Items section: Late Fee (Opener), Pick-Up Fee (Closer), Paying Fees, Blocking Checkout, Abandoned Items
 
 ### Delivery
 
@@ -89,21 +89,21 @@
 | MOV-01 | Phase 2 | Pending |
 | MOV-02 | Phase 2 | Pending |
 | MOV-03 | Phase 2 | Pending |
-| MOV-04 | Phase 3 | Pending |
-| MOV-05 | Phase 3 | Pending |
-| CON-02 | Phase 3 | Pending |
-| CON-03 | Phase 3 | Pending |
-| CON-04 | Phase 3 | Pending |
-| STN-01 | Phase 3 | Pending |
-| STN-02 | Phase 3 | Pending |
-| STN-03 | Phase 3 | Pending |
-| STN-04 | Phase 3 | Pending |
-| STN-05 | Phase 3 | Pending |
-| STN-06 | Phase 3 | Pending |
-| STN-07 | Phase 3 | Pending |
-| STN-08 | Phase 3 | Pending |
-| STN-09 | Phase 3 | Pending |
-| STN-10 | Phase 3 | Pending |
+| MOV-04 | Phase 3 | Complete |
+| MOV-05 | Phase 3 | Complete |
+| CON-02 | Phase 3 | Complete |
+| CON-03 | Phase 3 | Complete |
+| CON-04 | Phase 3 | Complete |
+| STN-01 | Phase 3 | Complete |
+| STN-02 | Phase 3 | Complete |
+| STN-03 | Phase 3 | Complete |
+| STN-04 | Phase 3 | Complete |
+| STN-05 | Phase 3 | Complete |
+| STN-06 | Phase 3 | Complete |
+| STN-07 | Phase 3 | Complete |
+| STN-08 | Phase 3 | Complete |
+| STN-09 | Phase 3 | Complete |
+| STN-10 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 25 total

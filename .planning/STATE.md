@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 3 Plan 1 ready for execution
-last_updated: "2026-04-09"
-last_activity: 2026-04-09 -- Phase 03 plan-phase complete
+status: verifying
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-04-09T18:37:21.722Z"
+last_activity: 2026-04-09
 progress:
   total_phases: 4
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 1
+  completed_phases: 2
+  total_plans: 3
+  completed_plans: 2
   percent: 25
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-26)
 
 **Core value:** Staff can learn every Pro Shop policy and procedure by exploring the actual space they work in, not by reading a document.
-**Current focus:** Phase 02 — movement-world
+**Current focus:** Phase 03 — stations-interaction
 
 ## Current Position
 
-Phase: 02 (movement-world) — EXECUTING
+Phase: 03 (stations-interaction) — EXECUTING
 Plan: 1 of 1
-Status: Executing Phase 02
-Last activity: 2026-03-27 -- Phase 02 execution started
+Status: Phase complete — ready for verification
+Last activity: 2026-04-09
 
 Progress: [##░░░░░░░░] 25%
 
@@ -52,6 +52,7 @@ Progress: [##░░░░░░░░] 25%
 - Trend: establishing baseline
 
 *Updated after each plan completion*
+| Phase 03 P01 | 2 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [01-01]: IIFE bundle over import maps — Chrome blocks ES module cross-origin on file://, IIFE avoids this entirely
 - [01-01]: window.THREE global — IIFE bundle exposes THREE namespace as window global; all game code uses this pattern
 - [01-01]: Full guide HTML embedded as one string — DOMParser extracts sections at runtime; avoids fragile Node.js HTML parsing
+- [Phase 03]: Box3.containsPoint used for station trigger detection — GLB is single merged mesh, raycasting unreliable
+- [Phase 03]: _panelOpen flag set before controls.unlock() to prevent gated listener showing overlay prematurely
+- [Phase 03]: closePanel() shows overlay but never calls controls.lock() — browser blocks lock requests not from direct user gesture
 
 ### Pending Todos
 
@@ -80,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-30T21:44:34.641Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: .planning/phases/03-stations-interaction/03-UI-SPEC.md
+Last session: 2026-04-09T18:37:21.706Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
