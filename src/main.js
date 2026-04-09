@@ -85,6 +85,11 @@
 
   var overlay = document.getElementById('overlay');
 
+  // ---- Debug position display (remove after trigger tuning) ---------------
+  var posDisplay = document.createElement('div');
+  posDisplay.style.cssText = 'position:fixed;bottom:8px;left:8px;color:#fff;font-family:monospace;font-size:13px;background:rgba(0,0,0,0.5);padding:4px 8px;border-radius:4px;z-index:30;pointer-events:none;';
+  document.body.appendChild(posDisplay);
+
   controls.addEventListener('lock', function() {
     overlay.style.display = 'none';
   });
@@ -184,6 +189,8 @@
     } else {
       window.hidePrompt();
     }
+
+    posDisplay.textContent = 'X:' + camera.position.x.toFixed(2) + '  Y:' + camera.position.y.toFixed(2) + '  Z:' + camera.position.z.toFixed(2);
 
     renderer.render(scene, camera);
   }
