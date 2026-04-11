@@ -83,7 +83,7 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 260409-gty | First-person body (green shirt/black pants), jump (Space), crouch (C) | 2026-04-09 | c10d660 | [260409-gty-add-first-person-visible-body-green-shir](.planning/quick/260409-gty-add-first-person-visible-body-green-shir/) |
 | 260409-iw7 | Swap in new 433-mesh GLB and update world.js multi-mesh parser | 2026-04-10 | 8dbe243 | [260409-iw7-swap-in-new-glb-and-update-world-js-pars](.planning/quick/260409-iw7-swap-in-new-glb-and-update-world-js-pars/) |
-| 260411-rot | Fix Y-up axis remap, per-mesh bounding box collision, spawn at origin | 2026-04-11 | pending | [260411-rot-fix-axis-remap-collision-spawn](.planning/quick/260411-rot-fix-axis-remap-collision-spawn/) |
+| 260411-rot | Fix Y-up axis remap, per-mesh bounding box collision, spawn at origin | 2026-04-11 | e641cf3 | [260411-rot-fix-axis-remap-collision-spawn](.planning/quick/260411-rot-fix-axis-remap-collision-spawn/) |
 
 ### Blockers/Concerns
 
