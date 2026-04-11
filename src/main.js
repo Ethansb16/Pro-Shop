@@ -37,10 +37,10 @@
 
   // ---- Constants ----------------------------------------------------------
   var SPEED              = 5.0;   // metres per second
-  var PLAYER_HEIGHT      = 1.7;   // eye height metres
+  var PLAYER_HEIGHT      = 2.72;  // eye height metres (1.7 × 1.6)
   var GRAVITY            = -18;   // m/s²
   var JUMP_SPEED         = 7;     // m/s
-  var CROUCH_HEIGHT      = 1.0;   // eye height when crouched
+  var CROUCH_HEIGHT      = 1.6;   // eye height when crouched (1.0 × 1.6)
   var CROUCH_SPEED_FACTOR = 0.6;
 
   // ---- Physics state ------------------------------------------------------

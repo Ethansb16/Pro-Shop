@@ -97,9 +97,9 @@
 
       var positions = new Float32Array(count * 3);
       for (var i = 0; i < count; i++) {
-        positions[i * 3]     =  posRaw[i * 3]     * 0.0254;   // TX = GLB_X
+        positions[i * 3]     = -posRaw[i * 3]     * 0.0254;   // TX = -GLB_X (180° Y flip)
         positions[i * 3 + 1] =  posRaw[i * 3 + 1] * 0.0254;   // TY = GLB_Y (height, Y-up GLB)
-        positions[i * 3 + 2] = -posRaw[i * 3 + 2] * 0.0254;   // TZ = -GLB_Z (negate for Three.js)
+        positions[i * 3 + 2] =  posRaw[i * 3 + 2] * 0.0254;   // TZ = GLB_Z (180° Y flip removes negation)
       }
 
       // Normals — same axis remap, no scale
@@ -111,9 +111,9 @@
         var normRaw = new Float32Array(binBuffer, normOff, normAcc.count * 3);
         normals = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
-          normals[i * 3]     =  normRaw[i * 3];
+          normals[i * 3]     = -normRaw[i * 3];
           normals[i * 3 + 1] =  normRaw[i * 3 + 1];
-          normals[i * 3 + 2] = -normRaw[i * 3 + 2];
+          normals[i * 3 + 2] =  normRaw[i * 3 + 2];
         }
       }
 
@@ -141,10 +141,14 @@
 
       scene.add(new THREE.Mesh(geometry, getMaterial(prim.material)));
 
-      // Collect collidable bounding box — skip thin flat surfaces (floor/ceiling panels)
+      // Collect collidable bounding box — skip flat surfaces and thin panels (doors, glass)
       geometry.computeBoundingBox();
       var bb = geometry.boundingBox;
-      if (bb && (bb.max.y - bb.min.y) > 0.15) {
+      var bbW = bb.max.x - bb.min.x;
+      var bbH = bb.max.y - bb.min.y;
+      var bbD = bb.max.z - bb.min.z;
+      // Skip: thin horizontal (floor/ceiling) OR thin vertical panels (door leaves < 8cm thick)
+      if (bb && bbH > 0.15 && Math.min(bbW, bbD) > 0.08) {
         collidables.push(bb);
       }
 
