@@ -85,8 +85,9 @@
     var totalTris = 0, totalVerts = 0;
     var collidables = [];
 
-    for (var m = 0; m < gltf.meshes.length; m++) {
-      var prim = gltf.meshes[m].primitives[0];
+    var primitives = gltf.meshes[0].primitives;
+    for (var m = 0; m < primitives.length; m++) {
+      var prim = primitives[m];
 
       // Positions — axis-remapped copy
       var posAcc = gltf.accessors[prim.attributes.POSITION];
@@ -130,7 +131,9 @@
       var idxAcc = gltf.accessors[prim.indices];
       var idxBv  = gltf.bufferViews[idxAcc.bufferView];
       var idxOff = (idxBv.byteOffset || 0) + (idxAcc.byteOffset || 0);
-      var idxRaw = new Uint16Array(binBuffer, idxOff, idxAcc.count);
+      var idxRaw = idxAcc.componentType === 5125
+        ? new Uint32Array(binBuffer, idxOff, idxAcc.count)
+        : new Uint16Array(binBuffer, idxOff, idxAcc.count);
 
       // Assemble geometry
       var geometry = new THREE.BufferGeometry();
@@ -152,7 +155,7 @@
       totalVerts += count;
     }
 
-    console.log('[WORLD] Built ' + gltf.meshes.length + ' meshes — '
+    console.log('[WORLD] Built ' + primitives.length + ' primitives — '
       + totalVerts + ' verts, ' + totalTris.toFixed(0) + ' tris, '
       + Object.keys(matCache).length + ' materials, '
       + Object.keys(texCache).length + ' textures');
