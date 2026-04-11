@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 Phase: 03 (stations-interaction) — EXECUTING
 Plan: 1 of 1
 Status: Phase complete — ready for verification
-Last activity: 2026-04-10 - Completed quick task 260409-iw7: swap in new 433-mesh GLB, multi-mesh parser
+Last activity: 2026-04-11 - Completed quick task 260411-rot: Y-up axis remap, per-mesh collision, spawn fix
 
 Progress: [##░░░░░░░░] 25%
 
@@ -83,6 +83,7 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 260409-gty | First-person body (green shirt/black pants), jump (Space), crouch (C) | 2026-04-09 | c10d660 | [260409-gty-add-first-person-visible-body-green-shir](.planning/quick/260409-gty-add-first-person-visible-body-green-shir/) |
 | 260409-iw7 | Swap in new 433-mesh GLB and update world.js multi-mesh parser | 2026-04-10 | 8dbe243 | [260409-iw7-swap-in-new-glb-and-update-world-js-pars](.planning/quick/260409-iw7-swap-in-new-glb-and-update-world-js-pars/) |
+| 260411-rot | Fix Y-up axis remap, per-mesh bounding box collision, spawn at origin | 2026-04-11 | pending | [260411-rot-fix-axis-remap-collision-spawn](.planning/quick/260411-rot-fix-axis-remap-collision-spawn/) |
 
 ### Blockers/Concerns
 

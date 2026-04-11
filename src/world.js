@@ -6,10 +6,10 @@
 // Builds one Three.js Mesh per GLB primitive with per-mesh materials
 // (baseColorFactor flat color or embedded texture via Blob URL).
 //
-// Axis mapping (GLB is Z-up, inches; Three.js is Y-up, metres):
+// Axis mapping (GLB is Y-up, inches; Three.js is Y-up, metres):
 //   Three.js X  =  GLB_X  * 0.0254
-//   Three.js Y  =  GLB_Z  * 0.0254   (SketchUp Z = height → Three.js Y)
-//   Three.js Z  = -GLB_Y  * 0.0254   (SketchUp Y = depth,  negated)
+//   Three.js Y  =  GLB_Y  * 0.0254   (height stays height)
+//   Three.js Z  = -GLB_Z  * 0.0254   (negate Z for Three.js right-hand convention)
 
 (function () {
   'use strict';
@@ -83,6 +83,7 @@
 
     // 5. Build one Three.js Mesh per GLB primitive
     var totalTris = 0, totalVerts = 0;
+    var collidables = [];
 
     for (var m = 0; m < gltf.meshes.length; m++) {
       var prim = gltf.meshes[m].primitives[0];
@@ -97,8 +98,8 @@
       var positions = new Float32Array(count * 3);
       for (var i = 0; i < count; i++) {
         positions[i * 3]     =  posRaw[i * 3]     * 0.0254;   // TX = GLB_X
-        positions[i * 3 + 1] =  posRaw[i * 3 + 2] * 0.0254;   // TY = GLB_Z (height)
-        positions[i * 3 + 2] = -posRaw[i * 3 + 1] * 0.0254;   // TZ = -GLB_Y (depth)
+        positions[i * 3 + 1] =  posRaw[i * 3 + 1] * 0.0254;   // TY = GLB_Y (height, Y-up GLB)
+        positions[i * 3 + 2] = -posRaw[i * 3 + 2] * 0.0254;   // TZ = -GLB_Z (negate for Three.js)
       }
 
       // Normals — same axis remap, no scale
@@ -111,8 +112,8 @@
         normals = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
           normals[i * 3]     =  normRaw[i * 3];
-          normals[i * 3 + 1] =  normRaw[i * 3 + 2];
-          normals[i * 3 + 2] = -normRaw[i * 3 + 1];
+          normals[i * 3 + 1] =  normRaw[i * 3 + 1];
+          normals[i * 3 + 2] = -normRaw[i * 3 + 2];
         }
       }
 
@@ -140,6 +141,13 @@
 
       scene.add(new THREE.Mesh(geometry, getMaterial(prim.material)));
 
+      // Collect collidable bounding box — skip thin flat surfaces (floor/ceiling panels)
+      geometry.computeBoundingBox();
+      var bb = geometry.boundingBox;
+      if (bb && (bb.max.y - bb.min.y) > 0.15) {
+        collidables.push(bb);
+      }
+
       totalTris  += idxAcc.count / 3;
       totalVerts += count;
     }
@@ -149,87 +157,7 @@
       + Object.keys(matCache).length + ' materials, '
       + Object.keys(texCache).length + ' textures');
 
-    // =========================================================================
-    // WALL COLLISION BOXES
-    // Outer walls and dividing wall — keeps the player inside the building.
-    // Dimensions derived from GLB accessor min/max (converted to metres above).
-    // =========================================================================
-
-    var W = {
-      totalW:    12.28,   // X: west → east
-      ceilH:      4.24,   // ceiling height
-      southDepth: 16.41,  // +Z south extent
-      northDepth: 15.93,  // -Z north extent
-      northWallX:  6.45,  // north section east wall
-      divX:        3.63,  // dividing wall X position
-      divZ_south:  4.65,  // dividing wall south end
-      divZ_north: -6.15,  // dividing wall north end
-      doorW:       1.2,   // door width in dividing wall
-      doorH:       2.2,   // door height
-      T:           0.2,   // wall thickness
-    };
-
-    var collidables = [];
-    var WH = W.ceilH;
-    var T  = W.T;
-
-    function addBox(w, h, d, cx, cy, cz) {
-      collidables.push(new THREE.Box3(
-        new THREE.Vector3(cx - w / 2, cy - h / 2, cz - d / 2),
-        new THREE.Vector3(cx + w / 2, cy + h / 2, cz + d / 2)
-      ));
-    }
-
-    // West wall (full Z span)
-    var westZspan = W.southDepth + W.northDepth;
-    addBox(T, WH, westZspan,
-      -T / 2, WH / 2, (W.southDepth - W.northDepth) / 2);
-
-    // South wall
-    addBox(W.totalW, WH, T,
-      W.totalW / 2, WH / 2, W.southDepth + T / 2);
-
-    // North back wall (X=0..6.45m only)
-    addBox(W.northWallX, WH, T,
-      W.northWallX / 2, WH / 2, -W.northDepth - T / 2);
-
-    // East wall — south section (X=12.28m, Z=0..+16.41m)
-    addBox(T, WH, W.southDepth,
-      W.totalW + T / 2, WH / 2, W.southDepth / 2);
-
-    // East wall — north section (X=6.45m, Z=0..-15.93m)
-    addBox(T, WH, W.northDepth,
-      W.northWallX + T / 2, WH / 2, -W.northDepth / 2);
-
-    // Step wall: closes L-shape at Z≈0, X=6.45..12.28m
-    var stepW = W.totalW - W.northWallX;
-    addBox(stepW, WH, T,
-      W.northWallX + stepW / 2, WH / 2, -T / 2);
-
-    // Dividing wall — south segment (Z = doorZc+doorHalf .. divZ_south)
-    var doorZc       = 0.0;
-    var doorHalf     = W.doorW / 2;
-    var divSouthLen  = W.divZ_south - (doorZc + doorHalf);
-    if (divSouthLen > 0.01) {
-      addBox(T, WH, divSouthLen,
-        W.divX, WH / 2, doorZc + doorHalf + divSouthLen / 2);
-    }
-
-    // Dividing wall — north segment (Z = divZ_north .. doorZc-doorHalf)
-    var divNorthLen  = (doorZc - doorHalf) - W.divZ_north;
-    if (divNorthLen > 0.01) {
-      addBox(T, WH, divNorthLen,
-        W.divX, WH / 2, W.divZ_north + divNorthLen / 2);
-    }
-
-    // Door header above gap
-    var headerH = WH - W.doorH;
-    if (headerH > 0.01) {
-      addBox(T, headerH, W.doorW,
-        W.divX, W.doorH + headerH / 2, doorZc);
-    }
-
-    console.log('[WORLD] Wall colliders: ' + collidables.length);
+    console.log('[WORLD] Collidables from geometry: ' + collidables.length);
 
     return { collidables: collidables };
   };

@@ -61,7 +61,7 @@
   );
   // Spawn centre of main room (8m wide, 6m deep) at eye height
   // Spawn in Pro Shop east side, facing north (toward counter area)
-  camera.position.set(8.0, PLAYER_HEIGHT, 13.0);
+  camera.position.set(0, PLAYER_HEIGHT, 0);
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);
