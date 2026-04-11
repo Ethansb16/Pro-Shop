@@ -59,11 +59,8 @@
     0.1,
     100   // far plane: 100m covers the largest room diagonal
   );
-  // Spawn centre of main room (8m wide, 6m deep) at eye height
-  // Spawn in Pro Shop east side, facing north (toward counter area)
-  // Spawn near centre of building.  GLB is Z-up/inches; Three.js Z = -GLB_Y.
-  // Building: X 0–12.3m, GLB_Y -33.5–50.7m → Three.js Z +33.5 to -50.7m, centre ≈ -8.6
-  camera.position.set(6, PLAYER_HEIGHT, -8.6);
+  // Spawn at centre of new building bounds (TX 0–37, TZ -62 to +34) — centre (18.57, _, -14.39)
+  camera.position.set(18.57, PLAYER_HEIGHT, -14.39);
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);
