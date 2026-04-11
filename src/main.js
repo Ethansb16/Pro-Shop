@@ -61,7 +61,9 @@
   );
   // Spawn centre of main room (8m wide, 6m deep) at eye height
   // Spawn in Pro Shop east side, facing north (toward counter area)
-  camera.position.set(0, PLAYER_HEIGHT, 0);
+  // Spawn near centre of building.  GLB is Z-up/inches; Three.js Z = -GLB_Y.
+  // Building: X 0–12.3m, GLB_Y -33.5–50.7m → Three.js Z +33.5 to -50.7m, centre ≈ -8.6
+  camera.position.set(6, PLAYER_HEIGHT, -8.6);
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);
@@ -115,8 +117,9 @@
   scene.add(counterLight);
 
   // ---- Build world --------------------------------------------------------
-  var world      = buildWorld(scene);
-  var collidables = world.collidables;
+  var world         = buildWorld(scene);
+  var collidables   = world.collidables;
+  var passableZones = world.passableZones || [];
 
   // ---- PointerLockControls ------------------------------------------------
   var controls = new PointerLockControls(camera, renderer.domElement);
@@ -219,7 +222,7 @@
 
       // Resolve collisions after movement
       var currentFloorHeight = crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
-      resolveCollisions(camera, collidables, currentFloorHeight);
+      resolveCollisions(camera, collidables, currentFloorHeight, passableZones);
 
       // Vertical physics
       velocityY += GRAVITY * delta;

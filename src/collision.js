@@ -1,7 +1,7 @@
 // src/collision.js
 // Pro Shop Training Sim — AABB Collision Resolution
 // Plain (non-module) script. Depends on window.THREE being loaded before this.
-// Exposes: window.resolveCollisions(camera, collidableBoxes, playerHeight)
+// Exposes: window.resolveCollisions(camera, collidableBoxes, playerHeight, passableZones)
 
 (function() {
   'use strict';
@@ -19,11 +19,15 @@
    * Called each frame after movement. Pushes the camera out of any collidable
    * AABB using axis-separated overlap resolution.
    *
+   * passableZones: Box3[] — door openings. Any collidable that overlaps a zone
+   * is skipped while the player is inside that zone, allowing passage.
+   *
    * @param {THREE.Camera}  camera           - Player camera whose position is mutated
    * @param {THREE.Box3[]}  collidableBoxes  - World AABBs computed once at build time
    * @param {number}        playerHeight     - Eye height (metres); player box extends downward
+   * @param {THREE.Box3[]}  passableZones    - Door opening volumes (optional)
    */
-  window.resolveCollisions = function resolveCollisions(camera, collidableBoxes, playerHeight) {
+  window.resolveCollisions = function resolveCollisions(camera, collidableBoxes, playerHeight, passableZones) {
     var px = camera.position.x;
     var py = camera.position.y;
     var pz = camera.position.z;
@@ -33,12 +37,31 @@
     _maxVec.set(px + PLAYER_RADIUS, py + 0.2,          pz + PLAYER_RADIUS);
     _playerBox.set(_minVec, _maxVec);
 
+    // Determine which passable zones the player is currently inside
+    var zones = passableZones || [];
+    var activeZones = [];
+    for (var z = 0; z < zones.length; z++) {
+      if (zones[z].containsPoint(camera.position)) {
+        activeZones.push(zones[z]);
+      }
+    }
+
     for (var i = 0; i < collidableBoxes.length; i++) {
       var box = collidableBoxes[i];
 
       if (!_playerBox.intersectsBox(box)) {
         continue;
       }
+
+      // If the player is in a passable zone that overlaps this collidable, skip it
+      var passable = false;
+      for (var z = 0; z < activeZones.length; z++) {
+        if (activeZones[z].intersectsBox(box)) {
+          passable = true;
+          break;
+        }
+      }
+      if (passable) continue;
 
       // Overlap on each axis (positive value = penetration depth)
       var ox = Math.min(_playerBox.max.x - box.min.x, box.max.x - _playerBox.min.x);

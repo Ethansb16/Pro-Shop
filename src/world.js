@@ -6,10 +6,10 @@
 // Builds one Three.js Mesh per GLB primitive with per-mesh materials
 // (baseColorFactor flat color or embedded texture via Blob URL).
 //
-// Axis mapping (GLB is Y-up, inches; Three.js is Y-up, metres):
-//   Three.js X  =  GLB_X  * 0.0254
-//   Three.js Y  =  GLB_Y  * 0.0254   (height stays height)
-//   Three.js Z  = -GLB_Z  * 0.0254   (negate Z for Three.js right-hand convention)
+// Axis mapping (GLB is Z-up/inches from ImageToStl.com; Three.js is Y-up/metres):
+//   Three.js X  =  GLB_X  * 0.0254   (width,  unchanged)
+//   Three.js Y  =  GLB_Z  * 0.0254   (GLB Z = height → Three.js Y)
+//   Three.js Z  = -GLB_Y  * 0.0254   (GLB Y = depth,  negated for Three.js convention)
 
 (function () {
   'use strict';
@@ -97,9 +97,9 @@
 
       var positions = new Float32Array(count * 3);
       for (var i = 0; i < count; i++) {
-        positions[i * 3]     = -posRaw[i * 3]     * 0.0254;   // TX = -GLB_X (180° Y flip)
-        positions[i * 3 + 1] =  posRaw[i * 3 + 1] * 0.0254;   // TY = GLB_Y (height, Y-up GLB)
-        positions[i * 3 + 2] =  posRaw[i * 3 + 2] * 0.0254;   // TZ = GLB_Z (180° Y flip removes negation)
+        positions[i * 3]     =  posRaw[i * 3]     * 0.0254;   // TX = GLB_X
+        positions[i * 3 + 1] =  posRaw[i * 3 + 2] * 0.0254;   // TY = GLB_Z (height)
+        positions[i * 3 + 2] = -posRaw[i * 3 + 1] * 0.0254;   // TZ = -GLB_Y (depth)
       }
 
       // Normals — same axis remap, no scale
@@ -111,9 +111,9 @@
         var normRaw = new Float32Array(binBuffer, normOff, normAcc.count * 3);
         normals = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
-          normals[i * 3]     = -normRaw[i * 3];
-          normals[i * 3 + 1] =  normRaw[i * 3 + 1];
-          normals[i * 3 + 2] =  normRaw[i * 3 + 2];
+          normals[i * 3]     =  normRaw[i * 3];
+          normals[i * 3 + 1] =  normRaw[i * 3 + 2];
+          normals[i * 3 + 2] = -normRaw[i * 3 + 1];
         }
       }
 
@@ -141,14 +141,10 @@
 
       scene.add(new THREE.Mesh(geometry, getMaterial(prim.material)));
 
-      // Collect collidable bounding box — skip flat surfaces and thin panels (doors, glass)
+      // Collect collidable bounding box — skip thin horizontal surfaces (floor/ceiling panels)
       geometry.computeBoundingBox();
       var bb = geometry.boundingBox;
-      var bbW = bb.max.x - bb.min.x;
-      var bbH = bb.max.y - bb.min.y;
-      var bbD = bb.max.z - bb.min.z;
-      // Skip: thin horizontal (floor/ceiling) OR thin vertical panels (door leaves < 8cm thick)
-      if (bb && bbH > 0.15 && Math.min(bbW, bbD) > 0.08) {
+      if (bb && (bb.max.y - bb.min.y) > 0.15) {
         collidables.push(bb);
       }
 
@@ -163,7 +159,22 @@
 
     console.log('[WORLD] Collidables from geometry: ' + collidables.length);
 
-    return { collidables: collidables };
+    // =========================================================================
+    // PASSABLE ZONES — door openings that override wall collision.
+    // Each entry is a THREE.Box3 covering the walkable gap in the wall.
+    // Player inside a zone is exempt from collision with any box that
+    // overlaps that zone.  Add entries when door positions are known.
+    // Format: new THREE.Box3(new THREE.Vector3(xMin,yMin,zMin),
+    //                        new THREE.Vector3(xMax,yMax,zMax))
+    // =========================================================================
+    var passableZones = [
+      // TODO: add door openings once player navigates the correct layout
+      // Example: new THREE.Box3(new THREE.Vector3(x0,0,z0), new THREE.Vector3(x1,2.5,z1))
+    ];
+
+    console.log('[WORLD] Passable zones: ' + passableZones.length);
+
+    return { collidables: collidables, passableZones: passableZones };
   };
 
 }());
