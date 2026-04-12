@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-04-11T20:06:53Z"
-last_activity: 2026-04-11 - Completed quick task 260411-i4g: swap GLB to fd7cd318, primitives loop, Uint32 indices, new spawn
+last_updated: "2026-04-12T20:18:53Z"
+last_activity: 2026-04-12 - Completed quick task 260412-ihq: skip LINES primitives (mode=1) in world.js to fix glitching triangles
 progress:
   total_phases: 4
   completed_phases: 2
@@ -85,6 +85,7 @@ None yet.
 | 260409-iw7 | Swap in new 433-mesh GLB and update world.js multi-mesh parser | 2026-04-10 | 8dbe243 | [260409-iw7-swap-in-new-glb-and-update-world-js-pars](.planning/quick/260409-iw7-swap-in-new-glb-and-update-world-js-pars/) |
 | 260411-rot | Fix Y-up axis remap, per-mesh bounding box collision, spawn at origin | 2026-04-11 | e641cf3 | [260411-rot-fix-axis-remap-collision-spawn](.planning/quick/260411-rot-fix-axis-remap-collision-spawn/) |
 | 260411-i4g | Swap GLB to fd7cd318 (1310 primitives), primitives loop, Uint32 index reader, new spawn (18.57, _, -14.39) | 2026-04-11 | 58ca61b | [260411-i4g-update-world-js-embed-script-and-spawn-p](.planning/quick/260411-i4g-update-world-js-embed-script-and-spawn-p/) |
+| 260412-ihq | Fix glitching triangles: skip LINES (mode=1) primitives in world.js render loop | 2026-04-12 | c24122a | [260412-ihq-fix-glitching-triangles-skip-non-triangl](.planning/quick/260412-ihq-fix-glitching-triangles-skip-non-triangl/) |
 
 ### Blockers/Concerns
 
