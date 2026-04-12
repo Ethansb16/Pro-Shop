@@ -89,6 +89,10 @@
     for (var m = 0; m < primitives.length; m++) {
       var prim = primitives[m];
 
+      // Skip non-TRIANGLE primitives (GLTF mode 4). This model has LINES (mode=1) edges
+      // from CAD export that must not be rendered as triangle geometry.
+      if (prim.mode !== undefined && prim.mode !== 4) continue;
+
       // Positions — axis-remapped copy
       var posAcc = gltf.accessors[prim.attributes.POSITION];
       var posBv  = gltf.bufferViews[posAcc.bufferView];
