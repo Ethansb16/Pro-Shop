@@ -56,7 +56,7 @@
 
     function getMaterial(matIdx) {
       if (matIdx === undefined || matIdx === null) {
-        return new THREE.MeshLambertMaterial({ color: 0xcccccc, side: THREE.DoubleSide });
+        return new THREE.MeshLambertMaterial({ color: 0xcccccc, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
       }
       if (matCache[matIdx]) return matCache[matIdx];
 
@@ -69,7 +69,7 @@
       var color  = (r << 16) | (g << 8) | b;
       var alpha  = factor[3];
 
-      var params = { color: color, side: THREE.DoubleSide };
+      var params = { color: color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
       if (alpha < 0.99) { params.transparent = true; params.opacity = alpha; }
 
       if (pbr.baseColorTexture) {
