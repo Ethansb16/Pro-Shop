@@ -59,8 +59,8 @@
     0.1,
     100   // far plane: 100m covers the largest room diagonal
   );
-  // Spawn at centre of new building bounds (TX 0–37, TZ -62 to +34) — centre (18.57, _, -14.39)
-  camera.position.set(18.57, PLAYER_HEIGHT, -14.39);
+  // Spawn near origin (2, _, -1.6)
+  camera.position.set(2, PLAYER_HEIGHT, -1.6);
 
   // Camera must be in the scene for PointerLockControls r183 (no getObject())
   scene.add(camera);
