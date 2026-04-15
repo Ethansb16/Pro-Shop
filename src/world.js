@@ -275,6 +275,36 @@
     console.log('[WORLD] Collidables from geometry: ' + collidables.length);
 
     // =========================================================================
+    // MANUAL PATCHES — planes lost to deduplication, reconstructed from obj_bounds data.
+    // Format: addPlane(axis, fixedVal, u0, u1, v0, v1, color)
+    //   axis 'x': plane at x=fixedVal, u=z range, v=y range
+    //   axis 'z': plane at z=fixedVal, u=x range, v=y range
+    //   axis 'y': plane at y=fixedVal, u=x range, v=z range
+    // =========================================================================
+    var patchMat = new THREE.MeshLambertMaterial({ color: 0xb0a898, side: THREE.DoubleSide });
+    function addPlane(axis, fixed, u0, u1, v0, v1, mat) {
+      var g = new THREE.BufferGeometry();
+      var pos;
+      if (axis === 'x') {
+        pos = new Float32Array([fixed,v0,u0, fixed,v1,u0, fixed,v1,u1, fixed,v0,u1]);
+      } else if (axis === 'z') {
+        pos = new Float32Array([u0,v0,fixed, u1,v0,fixed, u1,v1,fixed, u0,v1,fixed]);
+      } else {
+        pos = new Float32Array([u0,fixed,v0, u1,fixed,v0, u1,fixed,v1, u0,fixed,v1]);
+      }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array([0,1,2, 0,2,3]), 1));
+      g.computeVertexNormals();
+      scene.add(new THREE.Mesh(g, mat || patchMat));
+    }
+
+    // Cabinet at x=10.66–11.96, y=0–2.91, z=12.45–15.55
+    // Missing: front face (x=10.66), left side (z=12.45), right side (z=15.55)
+    addPlane('x', 10.66, 12.45, 15.55, 0, 2.91);   // front face (player-facing)
+    addPlane('z', 12.45, 10.66, 11.96, 0, 2.91);    // left side
+    addPlane('z', 15.55, 10.66, 11.96, 0, 2.91);    // right side
+
+    // =========================================================================
     // PASSABLE ZONES — door openings that override wall collision.
     // Each entry is a THREE.Box3 covering the walkable gap in the wall.
     // Player inside a zone is exempt from collision with any box that
