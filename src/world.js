@@ -85,6 +85,29 @@
     var totalTris = 0, totalVerts = 0;
     var collidables = [];
 
+    // Deduplication registry — tracks bounding box fingerprints of rendered primitives.
+    // CAD export (assimp/Collada) produces up to 12 identical layers per surface.
+    // If a new primitive's center and dimensions match an already-rendered one within
+    // tolerance, it's a duplicate and gets skipped. Tolerance: 2cm center, 2% size.
+    var renderedBoxes = [];
+    function isDuplicate(bb) {
+      var cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
+      var sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
+      for (var k = 0; k < renderedBoxes.length; k++) {
+        var r = renderedBoxes[k];
+        if (Math.abs(cx - r.cx) > 0.02 || Math.abs(cy - r.cy) > 0.02 || Math.abs(cz - r.cz) > 0.02) continue;
+        var base = Math.max(r.sx, 0.001);
+        if (Math.abs(sx - r.sx) / base > 0.02) continue;
+        base = Math.max(r.sy, 0.001);
+        if (Math.abs(sy - r.sy) / base > 0.02) continue;
+        base = Math.max(r.sz, 0.001);
+        if (Math.abs(sz - r.sz) / base > 0.02) continue;
+        return true;
+      }
+      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz });
+      return false;
+    }
+
     var primitives = gltf.meshes[0].primitives;
     for (var m = 0; m < primitives.length; m++) {
       var prim = primitives[m];
@@ -158,17 +181,40 @@
       // Skip thin horizontal primitives near Y=0 — replaced by a single solid floor plane below
       if (bb && (bb.max.y - bb.min.y) < 0.05 && bb.max.y < 0.1) continue;
 
+      // Skip CAD duplicate layers — same bounding box as an already-rendered primitive
+      if (bb && isDuplicate(bb)) continue;
+
       scene.add(mesh);
 
       totalTris  += idxAcc.count / 3;
       totalVerts += count;
     }
 
-    // Single replacement floor plane — covers full model extent (X: -0.02→12.26, Z: -15.94→16.41)
-    // with 1m margin. Replaces the 34 coplanar GLB floor primitives that caused Z-fighting.
+    // Single replacement floor plane — 200x200m, replaces the 34 coplanar GLB floor primitives.
+    // Stone tile texture generated via canvas (works on file:// — no fetch needed).
+    var floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 512; floorCanvas.height = 512;
+    var fc = floorCanvas.getContext('2d');
+    var tileSize = 64;  // pixels per tile
+    for (var row = 0; row < floorCanvas.height / tileSize; row++) {
+      for (var col = 0; col < floorCanvas.width / tileSize; col++) {
+        // Slight random variation per tile for natural stone look
+        var v = 178 + Math.floor(Math.random() * 30);
+        fc.fillStyle = 'rgb(' + v + ',' + (v - 4) + ',' + (v - 10) + ')';
+        fc.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+        // Grout lines
+        fc.strokeStyle = 'rgba(100,95,90,0.6)';
+        fc.lineWidth = 2;
+        fc.strokeRect(col * tileSize + 1, row * tileSize + 1, tileSize - 2, tileSize - 2);
+      }
+    }
+    var floorTex = new THREE.CanvasTexture(floorCanvas);
+    floorTex.wrapS = THREE.RepeatWrapping;
+    floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(50, 50);  // tile the texture across the 200m plane
     var floorGeo = new THREE.PlaneGeometry(200, 200);
     floorGeo.rotateX(-Math.PI / 2);
-    var floorMat = new THREE.MeshLambertMaterial({ color: 0xd0ccc4, side: THREE.FrontSide });
+    var floorMat = new THREE.MeshLambertMaterial({ map: floorTex, side: THREE.FrontSide });
     var floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.position.set(6.12, 0, 0.24);
     scene.add(floorMesh);
