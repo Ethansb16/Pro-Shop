@@ -166,13 +166,11 @@
 
     // Single replacement floor plane — covers full model extent (X: -0.02→12.26, Z: -15.94→16.41)
     // with 1m margin. Replaces the 34 coplanar GLB floor primitives that caused Z-fighting.
-    var floorW = 14.3;   // 12.28 + 2m margin
-    var floorD = 34.4;   // 32.35 + 2m margin
-    var floorGeo = new THREE.PlaneGeometry(floorW, floorD);
+    var floorGeo = new THREE.PlaneGeometry(200, 200);
     floorGeo.rotateX(-Math.PI / 2);
     var floorMat = new THREE.MeshLambertMaterial({ color: 0xd0ccc4, side: THREE.FrontSide });
     var floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.position.set(6.12, 0, 0.24);   // center of X: -0.02→12.26, Z: -15.94→16.41
+    floorMesh.position.set(6.12, 0, 0.24);
     scene.add(floorMesh);
 
     console.log('[WORLD] Built ' + primitives.length + ' primitives — '
