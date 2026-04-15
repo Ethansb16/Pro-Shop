@@ -155,21 +155,25 @@
         collidables.push(bb);
       }
 
-      // Fix Z-fighting on horizontal planes (floor/ceiling): coplanar/near-coplanar surfaces
-      // with tiny Y extent fight because they slightly intersect. polygonOffset can't resolve
-      // intersecting planes — depthWrite:false lets them paint in deterministic renderOrder
-      // without competing for the depth buffer, eliminating the diagonal stripe artifacts.
-      if (bb && (bb.max.y - bb.min.y) < 0.05) {
-        mesh.material = getMaterial(prim.material).clone();
-        mesh.material.depthWrite = false;
-        mesh.renderOrder = m;
-      }
+      // Skip thin horizontal primitives near Y=0 — replaced by a single solid floor plane below
+      if (bb && (bb.max.y - bb.min.y) < 0.05 && bb.max.y < 0.1) continue;
 
       scene.add(mesh);
 
       totalTris  += idxAcc.count / 3;
       totalVerts += count;
     }
+
+    // Single replacement floor plane — covers full model extent (X: -0.02→12.26, Z: -15.94→16.41)
+    // with 1m margin. Replaces the 34 coplanar GLB floor primitives that caused Z-fighting.
+    var floorW = 14.3;   // 12.28 + 2m margin
+    var floorD = 34.4;   // 32.35 + 2m margin
+    var floorGeo = new THREE.PlaneGeometry(floorW, floorD);
+    floorGeo.rotateX(-Math.PI / 2);
+    var floorMat = new THREE.MeshLambertMaterial({ color: 0xd0ccc4, side: THREE.FrontSide });
+    var floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.position.set(6.12, 0, 0.24);   // center of X: -0.02→12.26, Z: -15.94→16.41
+    scene.add(floorMesh);
 
     console.log('[WORLD] Built ' + primitives.length + ' primitives — '
       + totalVerts + ' verts, ' + totalTris.toFixed(0) + ' tris, '
