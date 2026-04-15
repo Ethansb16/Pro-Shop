@@ -146,7 +146,7 @@
       if (uvs)     geometry.setAttribute('uv',     new THREE.BufferAttribute(uvs, 2));
       geometry.setIndex(new THREE.BufferAttribute(idxRaw, 1));
 
-      scene.add(new THREE.Mesh(geometry, getMaterial(prim.material)));
+      var mesh = new THREE.Mesh(geometry, getMaterial(prim.material));
 
       // Collect collidable bounding box — skip thin horizontal surfaces (floor/ceiling panels)
       geometry.computeBoundingBox();
@@ -154,6 +154,18 @@
       if (bb && (bb.max.y - bb.min.y) > 0.15) {
         collidables.push(bb);
       }
+
+      // Fix Z-fighting on horizontal planes (floor/ceiling): coplanar/near-coplanar surfaces
+      // with tiny Y extent fight because they slightly intersect. polygonOffset can't resolve
+      // intersecting planes — depthWrite:false lets them paint in deterministic renderOrder
+      // without competing for the depth buffer, eliminating the diagonal stripe artifacts.
+      if (bb && (bb.max.y - bb.min.y) < 0.05) {
+        mesh.material = getMaterial(prim.material).clone();
+        mesh.material.depthWrite = false;
+        mesh.renderOrder = m;
+      }
+
+      scene.add(mesh);
 
       totalTris  += idxAcc.count / 3;
       totalVerts += count;

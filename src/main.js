@@ -219,7 +219,7 @@
 
       // Resolve collisions after movement
       var currentFloorHeight = crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
-      resolveCollisions(camera, collidables, currentFloorHeight, passableZones);
+      // resolveCollisions(camera, collidables, currentFloorHeight, passableZones); // disabled until manual collision boxes are defined
 
       // Vertical physics
       velocityY += GRAVITY * delta;
