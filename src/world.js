@@ -132,9 +132,37 @@
     for (var m = 0; m < primitives.length; m++) {
       var prim = primitives[m];
 
-      // Skip non-TRIANGLE primitives (GLTF mode 4). This model has LINES (mode=1) edges
-      // from CAD export that must not be rendered as triangle geometry.
-      if (prim.mode !== undefined && prim.mode !== 4) continue;
+      var mode = (prim.mode !== undefined) ? prim.mode : 4;
+
+      // LINES primitives (mode=1) — render as LineSegments to show CAD edges on cabinets/drawers.
+      // All other non-TRIANGLE modes (POINTS, LINE_LOOP, LINE_STRIP, etc.) are skipped.
+      if (mode !== 4 && mode !== 1) continue;
+
+      if (mode === 1) {
+        var lPosAcc = gltf.accessors[prim.attributes.POSITION];
+        var lPosBv  = gltf.bufferViews[lPosAcc.bufferView];
+        var lPosOff = (lPosBv.byteOffset || 0) + (lPosAcc.byteOffset || 0);
+        var lPosRaw = new Float32Array(binBuffer, lPosOff, lPosAcc.count * 3);
+        var lPositions = new Float32Array(lPosAcc.count * 3);
+        for (var li = 0; li < lPosAcc.count; li++) {
+          lPositions[li * 3]     =  lPosRaw[li * 3]     * 0.0254;
+          lPositions[li * 3 + 1] =  lPosRaw[li * 3 + 2] * 0.0254;
+          lPositions[li * 3 + 2] = -lPosRaw[li * 3 + 1] * 0.0254;
+        }
+        var lGeo = new THREE.BufferGeometry();
+        lGeo.setAttribute('position', new THREE.BufferAttribute(lPositions, 3));
+        if (prim.indices !== undefined) {
+          var lIdxAcc = gltf.accessors[prim.indices];
+          var lIdxBv  = gltf.bufferViews[lIdxAcc.bufferView];
+          var lIdxOff = (lIdxBv.byteOffset || 0) + (lIdxAcc.byteOffset || 0);
+          var lIdxRaw = lIdxAcc.componentType === 5125
+            ? new Uint32Array(binBuffer, lIdxOff, lIdxAcc.count)
+            : new Uint16Array(binBuffer, lIdxOff, lIdxAcc.count);
+          lGeo.setIndex(new THREE.BufferAttribute(lIdxRaw, 1));
+        }
+        scene.add(new THREE.LineSegments(lGeo, new THREE.LineBasicMaterial({ color: 0x222222 })));
+        continue;
+      }
 
       // Positions — axis-remapped copy
       var posAcc = gltf.accessors[prim.attributes.POSITION];
