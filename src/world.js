@@ -85,26 +85,46 @@
     var totalTris = 0, totalVerts = 0;
     var collidables = [];
 
-    // Deduplication registry — tracks bounding box fingerprints of rendered primitives.
-    // CAD export (assimp/Collada) produces up to 12 identical layers per surface.
-    // If a new primitive's center and dimensions match an already-rendered one within
-    // tolerance, it's a duplicate and gets skipped. Tolerance: 2cm center, 2% size.
-    var renderedBoxes = [];
-    function isDuplicate(bb) {
+    // Deduplication registry — best-wins strategy.
+    // CAD export produces up to 12 identical layers per surface. When a duplicate bounding
+    // box is found, the incoming primitive's material is scored against the existing one.
+    // If the new material is better (has texture > non-grey color > default grey), the
+    // already-rendered mesh gets its material upgraded in place. Tolerance: 2cm / 2%.
+    var renderedBoxes = [];  // { cx, cy, cz, sx, sy, sz, mesh, score }
+
+    function matScore(matIdx) {
+      if (matIdx === undefined || matIdx === null) return 0;
+      var gMat = gltf.materials[matIdx];
+      if (!gMat) return 0;
+      var pbr = gMat.pbrMetallicRoughness || {};
+      if (pbr.baseColorTexture) return 2;  // has texture — best
+      var f = pbr.baseColorFactor || [1, 1, 1, 1];
+      // Score 1 if color differs meaningfully from white/grey (any channel < 0.85 or hue variation)
+      var isGrey = Math.abs(f[0] - f[1]) < 0.05 && Math.abs(f[1] - f[2]) < 0.05;
+      var isLight = f[0] > 0.85 && f[1] > 0.85 && f[2] > 0.85;
+      return (isGrey && isLight) ? 0 : 1;
+    }
+
+    // Returns true if this primitive should be skipped (already rendered at equal/better quality).
+    // May upgrade the existing mesh's material if the new one is better.
+    function checkDuplicate(bb, matIdx, mesh) {
       var cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
       var sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
       for (var k = 0; k < renderedBoxes.length; k++) {
         var r = renderedBoxes[k];
         if (Math.abs(cx - r.cx) > 0.02 || Math.abs(cy - r.cy) > 0.02 || Math.abs(cz - r.cz) > 0.02) continue;
-        var base = Math.max(r.sx, 0.001);
-        if (Math.abs(sx - r.sx) / base > 0.02) continue;
-        base = Math.max(r.sy, 0.001);
-        if (Math.abs(sy - r.sy) / base > 0.02) continue;
-        base = Math.max(r.sz, 0.001);
-        if (Math.abs(sz - r.sz) / base > 0.02) continue;
+        if (Math.abs(sx - r.sx) / Math.max(r.sx, 0.001) > 0.02) continue;
+        if (Math.abs(sy - r.sy) / Math.max(r.sy, 0.001) > 0.02) continue;
+        if (Math.abs(sz - r.sz) / Math.max(r.sz, 0.001) > 0.02) continue;
+        // Duplicate found — upgrade material if new one is better
+        var score = matScore(matIdx);
+        if (score > r.score) {
+          r.mesh.material = getMaterial(matIdx);
+          r.score = score;
+        }
         return true;
       }
-      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz });
+      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz, mesh: mesh, score: matScore(matIdx) });
       return false;
     }
 
@@ -181,8 +201,8 @@
       // Skip thin horizontal primitives near Y=0 — replaced by a single solid floor plane below
       if (bb && (bb.max.y - bb.min.y) < 0.05 && bb.max.y < 0.1) continue;
 
-      // Skip CAD duplicate layers — same bounding box as an already-rendered primitive
-      if (bb && isDuplicate(bb)) continue;
+      // Skip CAD duplicate layers — upgrades existing mesh material if new one is better
+      if (bb && checkDuplicate(bb, prim.material, mesh)) continue;
 
       scene.add(mesh);
 
