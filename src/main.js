@@ -53,7 +53,7 @@
   scene.background = new THREE.Color(0x87CEEB); // light sky blue for indoor visibility
 
   // ---- Camera -------------------------------------------------------------
-  var camera = new THREE.PerspectiveCamera(
+  var camera = window.camera = new THREE.PerspectiveCamera(
     75,
     window.innerWidth / window.innerHeight,
     0.1,
