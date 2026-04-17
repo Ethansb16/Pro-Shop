@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-04-16T00:00:00Z"
-last_activity: 2026-04-16 - Completed quick task 260416-t98: add idxCount discriminator to checkDuplicate to restore missing counter-top planes (primitives 727, 730)
+last_updated: "2026-04-17T04:21:03Z"
+last_activity: 2026-04-17 - Completed quick task 260416-tlo: revert idxCount dedup and add Y=2.642 counter-top patches for prims 727/730
 progress:
   total_phases: 4
   completed_phases: 2
@@ -88,6 +88,7 @@ None yet.
 | 260412-ihq | Fix glitching triangles: skip LINES (mode=1) primitives in world.js render loop | 2026-04-12 | c24122a | [260412-ihq-fix-glitching-triangles-skip-non-triangl](.planning/quick/260412-ihq-fix-glitching-triangles-skip-non-triangl/) |
 | 260412-inh | Fix spawn position to (2,_,-1.6) and polygon offset on all materials to eliminate floor Z-fighting | 2026-04-12 | 7559c34 | [260412-inh-fix-spawn-position-and-floor-z-fighting](.planning/quick/260412-inh-fix-spawn-position-and-floor-z-fighting/) |
 | 260416-t98 | Add idxCount discriminator to checkDuplicate; restores counter-top planes 727 and 730 near y=2.72 | 2026-04-16 | 32610f3 | [260416-t98-patch-missing-counter-top-planes-at-y-2-](.planning/quick/260416-t98-patch-missing-counter-top-planes-at-y-2-/) |
+| 260416-tlo | Revert idxCount dedup from checkDuplicate; add surgical Y=2.642 patches for prims 727/730 | 2026-04-17 | 54da7d0 | [260416-tlo-revert-idxcount-dedup-and-add-targeted-y](.planning/quick/260416-tlo-revert-idxcount-dedup-and-add-targeted-y/) |
 
 ### Blockers/Concerns
 
@@ -96,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-16T00:00:00Z
-Stopped at: Completed quick task 260416-t98
+Last session: 2026-04-17T04:21:03Z
+Stopped at: Completed quick task 260416-tlo
 Resume file: None
