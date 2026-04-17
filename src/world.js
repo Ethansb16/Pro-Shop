@@ -107,7 +107,7 @@
 
     // Returns true if this primitive should be skipped (already rendered at equal/better quality).
     // May upgrade the existing mesh's material if the new one is better.
-    function checkDuplicate(bb, matIdx, mesh, idxCount) {
+    function checkDuplicate(bb, matIdx, mesh) {
       var cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
       var sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
       for (var k = 0; k < renderedBoxes.length; k++) {
@@ -116,7 +116,6 @@
         if (Math.abs(sx - r.sx) / Math.max(r.sx, 0.001) > 0.02) continue;
         if (Math.abs(sy - r.sy) / Math.max(r.sy, 0.001) > 0.02) continue;
         if (Math.abs(sz - r.sz) / Math.max(r.sz, 0.001) > 0.02) continue;
-        if (idxCount !== r.idxCount) continue;
         // Duplicate found — upgrade material if new one is better
         var score = matScore(matIdx);
         if (score > r.score) {
@@ -125,7 +124,7 @@
         }
         return true;
       }
-      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz, mesh: mesh, score: matScore(matIdx), idxCount: idxCount });
+      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz, mesh: mesh, score: matScore(matIdx) });
       return false;
     }
 
@@ -231,7 +230,7 @@
       if (bb && (bb.max.y - bb.min.y) < 0.05 && bb.max.y < 0.1) continue;
 
       // Skip CAD duplicate layers — upgrades existing mesh material if new one is better
-      if (bb && checkDuplicate(bb, prim.material, mesh, idxAcc.count)) continue;
+      if (bb && checkDuplicate(bb, prim.material, mesh)) continue;
 
       scene.add(mesh);
 
@@ -304,6 +303,11 @@
     addPlane('x', 10.66, 12.45, 15.55, 0, 2.91);   // front face (player-facing)
     addPlane('z', 12.45, 10.66, 11.96, 0, 2.91);    // left side
     addPlane('z', 15.55, 10.66, 11.96, 0, 2.91);    // right side
+
+    // Counter top at Y=2.642 — two panes missing near (10.57, _, -38.11)
+    // Prim 727/730 Y=2.642 faces deduped against prim 726 (same bbox, different geometry)
+    addPlane('y', 2.642, 8.638, 10.378, -38.419, -37.945);   // wide pane (tris 0+1 of prim 727)
+    addPlane('y', 2.642, 10.378, 10.672, -48.631, -37.945);  // narrow strip (tris 2-6 of prim 727)
 
     // =========================================================================
     // PASSABLE ZONES — door openings that override wall collision.
