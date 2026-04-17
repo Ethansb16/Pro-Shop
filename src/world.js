@@ -309,6 +309,10 @@
     addPlane('y', 2.642, 8.638, 10.378, -38.419, -37.945);   // wide pane (tris 0+1 of prim 727)
     addPlane('y', 2.642, 10.378, 10.672, -48.631, -37.945);  // narrow strip (tris 2-6 of prim 727)
 
+    // Counter top at Y=2.642 — pane missing near (4.687, _, -50.605)
+    // Prim 727/730 Y=2.642 faces deduped against prim 726 (same bbox, different geometry)
+    addPlane('y', 2.642, -0.002, 8.638, -50.721, -50.452);  // front counter edge (prims 727/730)
+
     // =========================================================================
     // PASSABLE ZONES — door openings that override wall collision.
     // Each entry is a THREE.Box3 covering the walkable gap in the wall.
