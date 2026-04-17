@@ -107,7 +107,7 @@
 
     // Returns true if this primitive should be skipped (already rendered at equal/better quality).
     // May upgrade the existing mesh's material if the new one is better.
-    function checkDuplicate(bb, matIdx, mesh) {
+    function checkDuplicate(bb, matIdx, mesh, idxCount) {
       var cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
       var sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
       for (var k = 0; k < renderedBoxes.length; k++) {
@@ -116,6 +116,7 @@
         if (Math.abs(sx - r.sx) / Math.max(r.sx, 0.001) > 0.02) continue;
         if (Math.abs(sy - r.sy) / Math.max(r.sy, 0.001) > 0.02) continue;
         if (Math.abs(sz - r.sz) / Math.max(r.sz, 0.001) > 0.02) continue;
+        if (idxCount !== r.idxCount) continue;
         // Duplicate found — upgrade material if new one is better
         var score = matScore(matIdx);
         if (score > r.score) {
@@ -124,7 +125,7 @@
         }
         return true;
       }
-      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz, mesh: mesh, score: matScore(matIdx) });
+      renderedBoxes.push({ cx: cx, cy: cy, cz: cz, sx: sx, sy: sy, sz: sz, mesh: mesh, score: matScore(matIdx), idxCount: idxCount });
       return false;
     }
 
@@ -230,7 +231,7 @@
       if (bb && (bb.max.y - bb.min.y) < 0.05 && bb.max.y < 0.1) continue;
 
       // Skip CAD duplicate layers — upgrades existing mesh material if new one is better
-      if (bb && checkDuplicate(bb, prim.material, mesh)) continue;
+      if (bb && checkDuplicate(bb, prim.material, mesh, idxAcc.count)) continue;
 
       scene.add(mesh);
 
