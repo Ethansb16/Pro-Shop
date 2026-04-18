@@ -42,6 +42,14 @@
     console.error('[GAME] FATAL: openComputer not found. Check src/interactables.js is loaded before main.js.');
     return;
   }
+  if (typeof window.getNearbyMissionStart !== 'function') {
+    console.error('[GAME] FATAL: getNearbyMissionStart not found. Check src/missions.js is loaded before main.js.');
+    return;
+  }
+  if (typeof window.startMission !== 'function') {
+    console.error('[GAME] FATAL: startMission not found. Check src/missions.js is loaded before main.js.');
+    return;
+  }
 
   // ---- Constants ----------------------------------------------------------
   var SPEED              = 5.0;   // metres per second
@@ -58,6 +66,7 @@
 
   // ---- Scene setup --------------------------------------------------------
   var scene = new THREE.Scene();
+  window.scene = scene;
   scene.background = new THREE.Color(0x87CEEB); // light sky blue for indoor visibility
 
   // ---- Camera -------------------------------------------------------------
@@ -125,6 +134,7 @@
   var world         = buildWorld(scene);
   var collidables   = world.collidables;
   var passableZones = world.passableZones || [];
+  window.initMissions(scene);
 
   // ---- PointerLockControls ------------------------------------------------
   var controls = new PointerLockControls(camera, renderer.domElement);
@@ -194,6 +204,13 @@
       if (interactable) {
         window.openComputer(controls);
       }
+    }
+    if (e.code === 'KeyM' && controls.isLocked && !window._panelOpen && !window._computerOpen && !window._missionActive) {
+      var ms = window.getNearbyMissionStart(camera.position);
+      if (ms) { window.startMission(ms.missionId); }
+    }
+    if (e.code === 'KeyF' && controls.isLocked && window._missionActive) {
+      window.completeMissionStep();
     }
     if (e.code === 'Escape' && window._panelOpen) {
       window.closePanel();
@@ -267,9 +284,16 @@
       // Station (E) and computer (I) prompts are independent — both can show at once
       if (near) { window.showPrompt(near.label); } else { window.hidePrompt(); }
       if (nearComputer) { window.showComputerPrompt(nearComputer.label); } else { window.hideComputerPrompt(); }
+      if (!window._missionActive) {
+        var nearMission = window.getNearbyMissionStart(camera.position);
+        if (nearMission) { window.showMissionStartPrompt(nearMission.name); } else { window.hideMissionStartPrompt(); }
+      } else {
+        window.hideMissionStartPrompt();
+      }
     } else {
       window.hidePrompt();
       window.hideComputerPrompt();
+      window.hideMissionStartPrompt();
     }
 
     posDisplay.textContent = 'X:' + camera.position.x.toFixed(2) + '  Y:' + camera.position.y.toFixed(2) + '  Z:' + camera.position.z.toFixed(2);
