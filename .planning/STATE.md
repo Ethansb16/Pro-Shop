@@ -95,6 +95,7 @@ None yet.
 | 260416-tus | Add counter-top patch plane at Y=2.642 near (4.687, _, -50.605) to fill hole from dedup of prims 727/730 | 2026-04-16 | f4c1d61 | [260416-tus-patch-missing-counter-top-planes-near-po](.planning/quick/260416-tus-patch-missing-counter-top-planes-near-po/) |
 | 260418-ip4 | Remove scheduling-board/policy-board; reposition 8 station trigger Box3 volumes to player-walked coords | 2026-04-18 | b939f69 | [260418-ip4-reposition-station-triggers-and-remove-s](.planning/quick/260418-ip4-reposition-station-triggers-and-remove-s/) |
 | 260418-iy0 | Add I-key computer interactable at Fusion POS; fullscreen iframe overlay shows embedded Pro Shop website | 2026-04-18 | 08445a6 | [260418-iy0-add-i-key-computer-interactable-at-fusio](.planning/quick/260418-iy0-add-i-key-computer-interactable-at-fusio/) |
+| 260418-lqc | Add Opening Procedure mission system: M-key start near opening checklist, teleport, HUD instruction, F-key step advance | 2026-04-18 | a892f13 | [260418-lqc-add-opening-procedure-mission-system](.planning/quick/260418-lqc-add-opening-procedure-mission-system/) |
 
 ### Blockers/Concerns
 
@@ -104,5 +105,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-04-18T00:00:00Z
-Stopped at: Completed quick task 260418-iy0
+Stopped at: Completed quick task 260418-lqc
 Resume file: None
