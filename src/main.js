@@ -34,6 +34,14 @@
     console.error('[GAME] FATAL: openPanel not found. Check src/panel.js is loaded before main.js.');
     return;
   }
+  if (typeof window.getNearbyInteractable !== 'function') {
+    console.error('[GAME] FATAL: getNearbyInteractable not found. Check src/interactables.js is loaded before main.js.');
+    return;
+  }
+  if (typeof window.openComputer !== 'function') {
+    console.error('[GAME] FATAL: openComputer not found. Check src/interactables.js is loaded before main.js.');
+    return;
+  }
 
   // ---- Constants ----------------------------------------------------------
   var SPEED              = 5.0;   // metres per second
@@ -133,9 +141,10 @@
   });
 
   controls.addEventListener('unlock', function() {
-    // Only show overlay if panel is NOT open — panel calls controls.unlock()
-    // internally and will show the overlay itself via closePanel()
-    if (!window._panelOpen) {
+    // Only show overlay if panel is NOT open and computer is NOT open.
+    // Both openPanel and openComputer set their flags before calling unlock(),
+    // so this check is safe even when unlock fires synchronously.
+    if (!window._panelOpen && !window._computerOpen) {
       overlay.style.display = 'flex';
     }
   });
@@ -174,14 +183,23 @@
   // ESC key: close panel if open (ESC-while-locked is handled by browser -> unlock event)
   // Space: jump from ground; C: toggle crouch
   document.addEventListener('keydown', function (e) {
-    if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen) {
+    if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen && !window._computerOpen) {
       var station = window.getNearbyStation(camera.position);
       if (station) {
         window.openPanel(station.tabId, controls);
       }
     }
+    if (e.code === 'KeyI' && controls.isLocked && !window._panelOpen && !window._computerOpen) {
+      var interactable = window.getNearbyInteractable(camera.position);
+      if (interactable) {
+        window.openComputer(controls);
+      }
+    }
     if (e.code === 'Escape' && window._panelOpen) {
       window.closePanel();
+    }
+    if (e.code === 'Escape' && window._computerOpen) {
+      window.closeComputer();
     }
     if (e.code === 'Space' && controls.isLocked && isOnGround && !window._panelOpen) {
       velocityY = JUMP_SPEED;
@@ -243,10 +261,14 @@
     }
 
     // Proximity prompt — outside controls.isLocked block to handle all states
-    if (controls.isLocked && !window._panelOpen) {
+    if (controls.isLocked && !window._panelOpen && !window._computerOpen) {
       var near = window.getNearbyStation(camera.position);
+      var nearComputer = window.getNearbyInteractable(camera.position);
       if (near) {
+        // Station (E key) takes priority when both overlap (e.g. Fusion POS area)
         window.showPrompt(near.label);
+      } else if (nearComputer) {
+        window.showPrompt('Press I to use: ' + nearComputer.label);
       } else {
         window.hidePrompt();
       }
