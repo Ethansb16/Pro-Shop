@@ -134,6 +134,37 @@
     window.closeComputer();
   });
 
+  // ---- Computer proximity prompt -------------------------------------------
+  // Independent of the station prompt in panel.js so both can show at once.
+
+  var computerPromptEl = document.createElement('div');
+  computerPromptEl.id = 'computer-prompt';
+  computerPromptEl.style.cssText = [
+    'position:fixed',
+    'bottom:48px',
+    'left:50%',
+    'transform:translateX(-50%)',
+    'background:rgba(0,0,0,0.65)',
+    'color:#fff',
+    'font-family:sans-serif',
+    'font-size:15px',
+    'padding:6px 16px',
+    'border-radius:6px',
+    'pointer-events:none',
+    'display:none',
+    'z-index:25'
+  ].join(';');
+  document.body.appendChild(computerPromptEl);
+
+  window.showComputerPrompt = function showComputerPrompt(label) {
+    computerPromptEl.textContent = 'Press I to use: ' + label;
+    computerPromptEl.style.display = 'block';
+  };
+
+  window.hideComputerPrompt = function hideComputerPrompt() {
+    computerPromptEl.style.display = 'none';
+  };
+
   console.log('[INTERACTABLES] Loaded ' + INTERACTABLES.length + ' interactables');
 
 }());

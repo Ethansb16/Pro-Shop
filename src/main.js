@@ -260,20 +260,16 @@
       rightLeg.scale.y = bodyScale;
     }
 
-    // Proximity prompt — outside controls.isLocked block to handle all states
+    // Proximity prompts — outside controls.isLocked block to handle all states
     if (controls.isLocked && !window._panelOpen && !window._computerOpen) {
       var near = window.getNearbyStation(camera.position);
       var nearComputer = window.getNearbyInteractable(camera.position);
-      if (near) {
-        // Station (E key) takes priority when both overlap (e.g. Fusion POS area)
-        window.showPrompt(near.label);
-      } else if (nearComputer) {
-        window.showPrompt('Press I to use: ' + nearComputer.label);
-      } else {
-        window.hidePrompt();
-      }
+      // Station (E) and computer (I) prompts are independent — both can show at once
+      if (near) { window.showPrompt(near.label); } else { window.hidePrompt(); }
+      if (nearComputer) { window.showComputerPrompt(nearComputer.label); } else { window.hideComputerPrompt(); }
     } else {
       window.hidePrompt();
+      window.hideComputerPrompt();
     }
 
     posDisplay.textContent = 'X:' + camera.position.x.toFixed(2) + '  Y:' + camera.position.y.toFixed(2) + '  Z:' + camera.position.z.toFixed(2);
