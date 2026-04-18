@@ -26,8 +26,8 @@
       label: 'Fusion POS',
       tabId: 'tab-fusion',
       trigger: new THREE.Box3(
-        new THREE.Vector3(7.0, 0, 10.0),
-        new THREE.Vector3(12.0, 3.0, 14.5)
+        new THREE.Vector3(2.338, 0, -16.681),
+        new THREE.Vector3(5.338, 3.0, -13.681)
       )
     },
     {
@@ -35,8 +35,8 @@
       label: 'Lock Cabinet',
       tabId: 'tab-locks',
       trigger: new THREE.Box3(
-        new THREE.Vector3(0.0, 0, 4.5),
-        new THREE.Vector3(3.5, 3.0, 12.0)
+        new THREE.Vector3(4.171, 0, 13.501),
+        new THREE.Vector3(7.171, 3.0, 16.501)
       )
     },
     {
@@ -44,8 +44,8 @@
       label: 'Payment Terminal',
       tabId: 'tab-cash',
       trigger: new THREE.Box3(
-        new THREE.Vector3(6.5, 0, 4.0),
-        new THREE.Vector3(12.0, 3.0, 10.0)
+        new THREE.Vector3(2.558, 0, -13.758),
+        new THREE.Vector3(5.558, 3.0, -10.758)
       )
     },
     {
@@ -53,8 +53,8 @@
       label: 'Opening Checklist',
       tabId: 'tab-opening',
       trigger: new THREE.Box3(
-        new THREE.Vector3(3.0, 0, 13.5),
-        new THREE.Vector3(7.0, 3.0, 16.5)
+        new THREE.Vector3(1.373, 0, -6.592),
+        new THREE.Vector3(4.373, 3.0, -3.592)
       )
     },
     {
@@ -62,8 +62,8 @@
       label: 'Mid-Day Checklist',
       tabId: 'tab-midday',
       trigger: new THREE.Box3(
-        new THREE.Vector3(7.0, 0, 13.5),
-        new THREE.Vector3(10.5, 3.0, 16.5)
+        new THREE.Vector3(1.340, 0, -4.594),
+        new THREE.Vector3(4.340, 3.0, -1.594)
       )
     },
     {
@@ -71,26 +71,8 @@
       label: 'Closing Checklist',
       tabId: 'tab-closing',
       trigger: new THREE.Box3(
-        new THREE.Vector3(10.0, 0, 13.5),
-        new THREE.Vector3(12.5, 3.0, 16.5)
-      )
-    },
-    {
-      id:    'scheduling-board',
-      label: 'Scheduling Board',
-      tabId: 'tab-scheduling',
-      trigger: new THREE.Box3(
-        new THREE.Vector3(0.0, 0, 0.0),
-        new THREE.Vector3(3.5, 3.0, 5.0)
-      )
-    },
-    {
-      id:    'policy-board',
-      label: 'Policy & FAQ Board',
-      tabId: 'tab-policies',
-      trigger: new THREE.Box3(
-        new THREE.Vector3(3.0, 0, 0.0),
-        new THREE.Vector3(7.0, 3.0, 6.0)
+        new THREE.Vector3(1.250, 0, -2.681),
+        new THREE.Vector3(4.250, 3.0, 0.319)
       )
     },
     {
@@ -98,8 +80,8 @@
       label: 'Equipment Shelves',
       tabId: 'tab-rentals',
       trigger: new THREE.Box3(
-        new THREE.Vector3(0.0, 0, -14.0),
-        new THREE.Vector3(4.0, 3.0, -5.0)
+        new THREE.Vector3(-0.265, 0, -8.158),
+        new THREE.Vector3(2.735, 3.0, -5.158)
       )
     },
     {
@@ -107,8 +89,8 @@
       label: 'Fee & Lost+Found Area',
       tabId: 'tab-lostfound',
       trigger: new THREE.Box3(
-        new THREE.Vector3(4.0, 0, -15.5),
-        new THREE.Vector3(9.0, 3.0, -9.0)
+        new THREE.Vector3(7.599, 0, 13.644),
+        new THREE.Vector3(10.599, 3.0, 16.644)
       )
     }
   ];
