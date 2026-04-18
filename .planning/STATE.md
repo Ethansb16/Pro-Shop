@@ -5,7 +5,7 @@ milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
 last_updated: "2026-04-18T00:00:00Z"
-last_activity: 2026-04-18 - Completed quick task 260418-ip4: remove scheduling-board/policy-board and reposition 8 station triggers
+last_activity: 2026-04-18 - Completed quick task 260418-iy0: add I-key computer interactable at Fusion POS
 progress:
   total_phases: 4
   completed_phases: 2
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 Phase: 03 (stations-interaction) — EXECUTING
 Plan: 1 of 1
 Status: Phase complete — ready for verification
-Last activity: 2026-04-18 - Completed quick task 260418-ip4: remove scheduling-board/policy-board and reposition 8 station triggers
+Last activity: 2026-04-18 - Completed quick task 260418-iy0: add I-key computer interactable at Fusion POS
 
 Progress: [##░░░░░░░░] 25%
 
@@ -72,6 +72,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Box3.containsPoint used for station trigger detection — GLB is single merged mesh, raycasting unreliable
 - [Phase 03]: _panelOpen flag set before controls.unlock() to prevent gated listener showing overlay prematurely
 - [Phase 03]: closePanel() shows overlay but never calls controls.lock() — browser blocks lock requests not from direct user gesture
+- [260418-iy0]: _computerOpen flag set before controls.unlock() in openComputer() — same pattern as _panelOpen in openPanel()
+- [260418-iy0]: iframe.srcdoc injected lazily at first openComputer() call — avoids 144KB HTML parse blocking page load
+- [260418-iy0]: fusion-computer trigger box identical to fusion-pos station — player can press E (guide) or I (website) at same location
 
 ### Pending Todos
 
@@ -91,6 +94,7 @@ None yet.
 | 260416-tlo | Revert idxCount dedup from checkDuplicate; add surgical Y=2.642 patches for prims 727/730 | 2026-04-17 | 54da7d0 | [260416-tlo-revert-idxcount-dedup-and-add-targeted-y](.planning/quick/260416-tlo-revert-idxcount-dedup-and-add-targeted-y/) |
 | 260416-tus | Add counter-top patch plane at Y=2.642 near (4.687, _, -50.605) to fill hole from dedup of prims 727/730 | 2026-04-16 | f4c1d61 | [260416-tus-patch-missing-counter-top-planes-near-po](.planning/quick/260416-tus-patch-missing-counter-top-planes-near-po/) |
 | 260418-ip4 | Remove scheduling-board/policy-board; reposition 8 station trigger Box3 volumes to player-walked coords | 2026-04-18 | b939f69 | [260418-ip4-reposition-station-triggers-and-remove-s](.planning/quick/260418-ip4-reposition-station-triggers-and-remove-s/) |
+| 260418-iy0 | Add I-key computer interactable at Fusion POS; fullscreen iframe overlay shows embedded Pro Shop website | 2026-04-18 | 08445a6 | [260418-iy0-add-i-key-computer-interactable-at-fusio](.planning/quick/260418-iy0-add-i-key-computer-interactable-at-fusio/) |
 
 ### Blockers/Concerns
 
@@ -100,5 +104,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-04-18T00:00:00Z
-Stopped at: Completed quick task 260418-ip4
+Stopped at: Completed quick task 260418-iy0
 Resume file: None
