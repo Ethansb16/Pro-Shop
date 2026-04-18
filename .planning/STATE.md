@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-04-17T04:21:03Z"
-last_activity: 2026-04-16 - Completed quick task 260416-tus: add counter-top patch plane at Y=2.642 near Z=-50.6 for prims 727/730
+last_updated: "2026-04-18T00:00:00Z"
+last_activity: 2026-04-18 - Completed quick task 260418-ip4: remove scheduling-board/policy-board and reposition 8 station triggers
 progress:
   total_phases: 4
   completed_phases: 2
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 Phase: 03 (stations-interaction) — EXECUTING
 Plan: 1 of 1
 Status: Phase complete — ready for verification
-Last activity: 2026-04-11 - Completed quick task 260411-i4g: swap GLB to fd7cd318, primitives loop, Uint32 indices, new spawn
+Last activity: 2026-04-18 - Completed quick task 260418-ip4: remove scheduling-board/policy-board and reposition 8 station triggers
 
 Progress: [##░░░░░░░░] 25%
 
@@ -90,6 +90,7 @@ None yet.
 | 260416-t98 | Add idxCount discriminator to checkDuplicate; restores counter-top planes 727 and 730 near y=2.72 | 2026-04-16 | 32610f3 | [260416-t98-patch-missing-counter-top-planes-at-y-2-](.planning/quick/260416-t98-patch-missing-counter-top-planes-at-y-2-/) |
 | 260416-tlo | Revert idxCount dedup from checkDuplicate; add surgical Y=2.642 patches for prims 727/730 | 2026-04-17 | 54da7d0 | [260416-tlo-revert-idxcount-dedup-and-add-targeted-y](.planning/quick/260416-tlo-revert-idxcount-dedup-and-add-targeted-y/) |
 | 260416-tus | Add counter-top patch plane at Y=2.642 near (4.687, _, -50.605) to fill hole from dedup of prims 727/730 | 2026-04-16 | f4c1d61 | [260416-tus-patch-missing-counter-top-planes-near-po](.planning/quick/260416-tus-patch-missing-counter-top-planes-near-po/) |
+| 260418-ip4 | Remove scheduling-board/policy-board; reposition 8 station trigger Box3 volumes to player-walked coords | 2026-04-18 | b939f69 | [260418-ip4-reposition-station-triggers-and-remove-s](.planning/quick/260418-ip4-reposition-station-triggers-and-remove-s/) |
 
 ### Blockers/Concerns
 
@@ -98,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-16T00:00:00Z
-Stopped at: Completed quick task 260416-tus
+Last session: 2026-04-18T00:00:00Z
+Stopped at: Completed quick task 260418-ip4
 Resume file: None
