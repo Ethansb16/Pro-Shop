@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  // All Y ranges: 0 to 2.5 — ensures camera at Y=1.7 is always inside.
+  // All Y ranges: 0 to 3.0 — must exceed standing eye height (PLAYER_HEIGHT=2.72).
   // Trigger volumes cover the area around each fixture with ~1.5m reach
   // for comfortable interaction.
   //
@@ -27,7 +27,7 @@
       tabId: 'tab-fusion',
       trigger: new THREE.Box3(
         new THREE.Vector3(7.0, 0, 10.0),
-        new THREE.Vector3(12.0, 2.5, 14.5)
+        new THREE.Vector3(12.0, 3.0, 14.5)
       )
     },
     {
@@ -36,7 +36,7 @@
       tabId: 'tab-locks',
       trigger: new THREE.Box3(
         new THREE.Vector3(0.0, 0, 4.5),
-        new THREE.Vector3(3.5, 2.5, 12.0)
+        new THREE.Vector3(3.5, 3.0, 12.0)
       )
     },
     {
@@ -45,7 +45,7 @@
       tabId: 'tab-cash',
       trigger: new THREE.Box3(
         new THREE.Vector3(6.5, 0, 4.0),
-        new THREE.Vector3(12.0, 2.5, 10.0)
+        new THREE.Vector3(12.0, 3.0, 10.0)
       )
     },
     {
@@ -54,7 +54,7 @@
       tabId: 'tab-opening',
       trigger: new THREE.Box3(
         new THREE.Vector3(3.0, 0, 13.5),
-        new THREE.Vector3(7.0, 2.5, 16.5)
+        new THREE.Vector3(7.0, 3.0, 16.5)
       )
     },
     {
@@ -63,7 +63,7 @@
       tabId: 'tab-midday',
       trigger: new THREE.Box3(
         new THREE.Vector3(7.0, 0, 13.5),
-        new THREE.Vector3(10.5, 2.5, 16.5)
+        new THREE.Vector3(10.5, 3.0, 16.5)
       )
     },
     {
@@ -72,7 +72,7 @@
       tabId: 'tab-closing',
       trigger: new THREE.Box3(
         new THREE.Vector3(10.0, 0, 13.5),
-        new THREE.Vector3(12.5, 2.5, 16.5)
+        new THREE.Vector3(12.5, 3.0, 16.5)
       )
     },
     {
@@ -81,7 +81,7 @@
       tabId: 'tab-scheduling',
       trigger: new THREE.Box3(
         new THREE.Vector3(0.0, 0, 0.0),
-        new THREE.Vector3(3.5, 2.5, 5.0)
+        new THREE.Vector3(3.5, 3.0, 5.0)
       )
     },
     {
@@ -90,7 +90,7 @@
       tabId: 'tab-policies',
       trigger: new THREE.Box3(
         new THREE.Vector3(3.0, 0, 0.0),
-        new THREE.Vector3(7.0, 2.5, 6.0)
+        new THREE.Vector3(7.0, 3.0, 6.0)
       )
     },
     {
@@ -99,7 +99,7 @@
       tabId: 'tab-rentals',
       trigger: new THREE.Box3(
         new THREE.Vector3(0.0, 0, -14.0),
-        new THREE.Vector3(4.0, 2.5, -5.0)
+        new THREE.Vector3(4.0, 3.0, -5.0)
       )
     },
     {
@@ -108,7 +108,7 @@
       tabId: 'tab-lostfound',
       trigger: new THREE.Box3(
         new THREE.Vector3(4.0, 0, -15.5),
-        new THREE.Vector3(9.0, 2.5, -9.0)
+        new THREE.Vector3(9.0, 3.0, -9.0)
       )
     }
   ];
