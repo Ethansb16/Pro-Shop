@@ -151,7 +151,11 @@
     if (step.spawnPos && window.camera) {
       window.camera.position.set(step.spawnPos.x, PLAYER_HEIGHT, step.spawnPos.z);
       if (step.spawnRotY !== undefined) {
-        window.camera.rotation.y = step.spawnRotY;
+        // Set quaternion directly — avoids carrying over any existing pitch/tilt.
+        // THREE.Euler 'YXZ' order matches PointerLockControls internals.
+        window.camera.quaternion.setFromEuler(
+          new THREE.Euler(0, step.spawnRotY, 0, 'YXZ')
+        );
       }
     }
     if (step.waypoints) {
