@@ -27,8 +27,15 @@
         {
           id: 'radio-front-desk',
           spawnPos: { x: 12.893, z: -47.240 },
-          instruction: 'Step 1 of Opening Procedure: Ask the front desk to radio the facility supervisors to open the Pro Shop.',
-          completePrompt: 'Press F to continue'
+          spawnRotY: Math.PI / 2,   // 90° left (faces -X, toward the building interior)
+          instruction: 'Step 1 of Opening Procedure: Head to the Timekeeping iPads to clock in, or clock in from your phone.',
+          completePrompt: 'Press F to continue',
+          waypoints: [
+            { x: 12.893, z: -47.240 },
+            { x: 14.817, z:  26.806 },
+            { x:  2.155, z:  26.624 },
+            { x:  1.889, z:  20.988 }
+          ]
         }
       ]
     }
@@ -80,10 +87,9 @@
   startPromptEl.id = 'mission-start-prompt';
   startPromptEl.style.cssText = [
     'position:fixed',
-    'bottom:90px',
-    'left:50%',
-    'transform:translateX(-50%)',
-    'background:rgba(0,0,50,0.75)',
+    'bottom:8px',
+    'right:16px',
+    'background:rgba(0,20,60,0.80)',
     'color:#aaddff',
     'font-family:sans-serif',
     'font-size:14px',
@@ -139,6 +145,9 @@
   function beginStep(step) {
     if (step.spawnPos && window.camera) {
       window.camera.position.set(step.spawnPos.x, PLAYER_HEIGHT, step.spawnPos.z);
+      if (step.spawnRotY !== undefined) {
+        window.camera.rotation.y = step.spawnRotY;
+      }
     }
     if (step.waypoints) {
       drawLine(step.waypoints);
