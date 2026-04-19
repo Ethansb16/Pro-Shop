@@ -27,8 +27,13 @@
         {
           id: 'radio-front-desk',
           spawnPos: { x: 12.893, z: -47.240 },
-          spawnRotY: Math.PI / 2,   // 90° left (faces -X, toward the building interior)
-          instruction: 'Step 1 of Opening Procedure: Head to the Timekeeping iPads to clock in, or clock in from your phone.',
+          spawnRotY: Math.PI / 2,
+          instruction: 'Step 1 of Opening Procedure: Ask the front desk to radio the facility supervisors to open the Pro Shop.',
+          completePrompt: 'Press F to continue'
+        },
+        {
+          id: 'clock-in',
+          instruction: 'Step 2 of Opening Procedure: Head to the Timekeeping iPads to clock in, or clock in from your phone.',
           completePrompt: 'Press F to continue',
           waypoints: [
             { x: 12.893, z: -47.240 },
