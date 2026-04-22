@@ -193,13 +193,13 @@
   // ESC key: close panel if open (ESC-while-locked is handled by browser -> unlock event)
   // Space: jump from ground; C: toggle crouch
   document.addEventListener('keydown', function (e) {
-    if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen && !window._computerOpen) {
+    if (e.code === 'KeyE' && controls.isLocked && !window._panelOpen && !window._computerOpen && !window._missionActive) {
       var station = window.getNearbyStation(camera.position);
       if (station) {
         window.openPanel(station.tabId, controls);
       }
     }
-    if (e.code === 'KeyI' && controls.isLocked && !window._panelOpen && !window._computerOpen) {
+    if (e.code === 'KeyI' && controls.isLocked && !window._panelOpen && !window._computerOpen && !window._missionActive) {
       var interactable = window.getNearbyInteractable(camera.position);
       if (interactable) {
         window.openComputer(controls);
@@ -279,11 +279,16 @@
 
     // Proximity prompts — outside controls.isLocked block to handle all states
     if (controls.isLocked && !window._panelOpen && !window._computerOpen) {
-      var near = window.getNearbyStation(camera.position);
-      var nearComputer = window.getNearbyInteractable(camera.position);
-      // Station (E) and computer (I) prompts are independent — both can show at once
-      if (near) { window.showPrompt(near.label); } else { window.hidePrompt(); }
-      if (nearComputer) { window.showComputerPrompt(nearComputer.label); } else { window.hideComputerPrompt(); }
+      if (!window._missionActive) {
+        var near = window.getNearbyStation(camera.position);
+        var nearComputer = window.getNearbyInteractable(camera.position);
+        // Station (E) and computer (I) prompts are independent — both can show at once
+        if (near) { window.showPrompt(near.label); } else { window.hidePrompt(); }
+        if (nearComputer) { window.showComputerPrompt(nearComputer.label); } else { window.hideComputerPrompt(); }
+      } else {
+        window.hidePrompt();
+        window.hideComputerPrompt();
+      }
       if (!window._missionActive) {
         var nearMission = window.getNearbyMissionStart(camera.position);
         if (nearMission) { window.showMissionStartPrompt(nearMission.name); } else { window.hideMissionStartPrompt(); }

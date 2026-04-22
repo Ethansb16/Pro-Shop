@@ -9,11 +9,12 @@
 
   // ---- Private state -------------------------------------------------------
 
-  var PLAYER_HEIGHT   = 2.72;
-  var _missionScene   = null;  // set by initMissions(scene)
-  var activeMission   = null;
-  var activeStepIdx   = 0;
-  var activeLine      = null;  // THREE.Line for ground waypoint path
+  var PLAYER_HEIGHT      = 2.72;
+  var COMPLETION_RADIUS  = 3.0;  // metres — player must be within this radius to advance a waypoint step
+  var _missionScene      = null;  // set by initMissions(scene)
+  var activeMission      = null;
+  var activeStepIdx      = 0;
+  var activeLine         = null;  // THREE.Line for ground waypoint path
 
   window._missionActive = false;
 
@@ -40,6 +41,24 @@
             { x: 14.817, z:  26.806 },
             { x:  2.155, z:  26.624 },
             { x:  1.889, z:  20.988 }
+          ]
+        },
+        {
+          id: 'unlock-cabinets',
+          instruction: 'Step 3 of Opening Procedure: Grab the key from the key box and unlock all the cabinets and drawers, then return the key to the key box.',
+          completePrompt: 'Press F to continue',
+          waypoints: [
+            { x:  1.889, z:  20.988 },
+            { x:  1.574, z:   0.663 }
+          ]
+        },
+        {
+          id: 'turn-on-computer',
+          instruction: 'Step 4 of Opening Procedure: Turn on the computer.',
+          completePrompt: 'Press F to continue',
+          waypoints: [
+            { x: 1.574, z: 0.663 },
+            { x: 2.434, z: -14.506 }
           ]
         }
       ]
@@ -106,6 +125,34 @@
   ].join(';');
   document.body.appendChild(startPromptEl);
 
+  var skipBtn = document.createElement('button');
+  skipBtn.textContent = 'Skip -->';
+  skipBtn.style.cssText = [
+    'position:fixed',
+    'bottom:40px',
+    'right:16px',
+    'background:rgba(0,20,60,0.85)',
+    'color:#aaddff',
+    'font-family:sans-serif',
+    'font-size:14px',
+    'padding:8px 16px',
+    'border:1px solid #aaddff',
+    'border-radius:6px',
+    'cursor:pointer',
+    'z-index:25',
+    'display:none'
+  ].join(';');
+  document.body.appendChild(skipBtn);
+
+  skipBtn.addEventListener('click', function () {
+    if (!activeMission) { return; }
+    var completionPos = _getStepCompletionPos(activeMission.steps[activeStepIdx]);
+    if (completionPos && window.camera) {
+      window.camera.position.set(completionPos.x, PLAYER_HEIGHT, completionPos.z);
+    }
+    window.completeMissionStep();
+  });
+
   // ---- Private helpers -----------------------------------------------------
 
   function clearLine() {
@@ -147,6 +194,13 @@
     stepPromptEl.style.display = 'none';
   }
 
+  function _getStepCompletionPos(step) {
+    if (step && step.waypoints && step.waypoints.length > 0) {
+      return step.waypoints[step.waypoints.length - 1];
+    }
+    return null;
+  }
+
   function beginStep(step) {
     if (step.spawnPos && window.camera) {
       window.camera.position.set(step.spawnPos.x, PLAYER_HEIGHT, step.spawnPos.z);
@@ -158,10 +212,12 @@
         );
       }
     }
-    if (step.waypoints) {
+    if (step.waypoints && step.waypoints.length) {
       drawLine(step.waypoints);
+      skipBtn.style.display = 'block';
     } else {
       clearLine();
+      skipBtn.style.display = 'none';
     }
     showInstruction(step.instruction);
     if (step.completePrompt) {
@@ -173,6 +229,7 @@
     clearLine();
     hideInstruction();
     hideStepPrompt();
+    skipBtn.style.display = 'none';
     activeMission  = null;
     activeStepIdx  = 0;
     window._missionActive = false;
@@ -236,6 +293,24 @@
    */
   window.completeMissionStep = function completeMissionStep() {
     if (!activeMission) { return; }
+    var currentStep    = activeMission.steps[activeStepIdx];
+    var completionPos  = _getStepCompletionPos(currentStep);
+    if (completionPos && window.camera) {
+      var cam  = window.camera.position;
+      var dx   = cam.x - completionPos.x;
+      var dz   = cam.z - completionPos.z;
+      var dist = Math.sqrt(dx * dx + dz * dz);
+      if (dist > COMPLETION_RADIUS) {
+        var savedText = instructionEl.textContent;
+        instructionEl.textContent = 'Reach your destination first';
+        setTimeout(function () {
+          if (instructionEl.style.display !== 'none') {
+            instructionEl.textContent = savedText;
+          }
+        }, 2000);
+        return;
+      }
+    }
     activeStepIdx++;
     if (activeStepIdx >= activeMission.steps.length) {
       endMission();
