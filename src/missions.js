@@ -125,33 +125,24 @@
   ].join(';');
   document.body.appendChild(startPromptEl);
 
-  var skipBtn = document.createElement('button');
-  skipBtn.textContent = 'Skip -->';
-  skipBtn.style.cssText = [
+  var skipPromptEl = document.createElement('div');
+  skipPromptEl.id = 'mission-skip-prompt';
+  skipPromptEl.textContent = 'Press X to skip';
+  skipPromptEl.style.cssText = [
     'position:fixed',
     'bottom:40px',
     'right:16px',
-    'background:rgba(0,20,60,0.85)',
+    'background:rgba(0,20,60,0.80)',
     'color:#aaddff',
     'font-family:sans-serif',
     'font-size:14px',
-    'padding:8px 16px',
-    'border:1px solid #aaddff',
+    'padding:6px 16px',
     'border-radius:6px',
-    'cursor:pointer',
     'z-index:25',
-    'display:none'
+    'display:none',
+    'pointer-events:none'
   ].join(';');
-  document.body.appendChild(skipBtn);
-
-  skipBtn.addEventListener('click', function () {
-    if (!activeMission) { return; }
-    var completionPos = _getStepCompletionPos(activeMission.steps[activeStepIdx]);
-    if (completionPos && window.camera) {
-      window.camera.position.set(completionPos.x, PLAYER_HEIGHT, completionPos.z);
-    }
-    window.completeMissionStep();
-  });
+  document.body.appendChild(skipPromptEl);
 
   // ---- Private helpers -----------------------------------------------------
 
@@ -214,10 +205,10 @@
     }
     if (step.waypoints && step.waypoints.length) {
       drawLine(step.waypoints);
-      skipBtn.style.display = 'block';
+      skipPromptEl.style.display = 'block';
     } else {
       clearLine();
-      skipBtn.style.display = 'none';
+      skipPromptEl.style.display = 'none';
     }
     showInstruction(step.instruction);
     if (step.completePrompt) {
@@ -229,7 +220,7 @@
     clearLine();
     hideInstruction();
     hideStepPrompt();
-    skipBtn.style.display = 'none';
+    skipPromptEl.style.display = 'none';
     activeMission  = null;
     activeStepIdx  = 0;
     window._missionActive = false;
@@ -335,6 +326,21 @@
    */
   window.hideMissionStartPrompt = function hideMissionStartPrompt() {
     startPromptEl.style.display = 'none';
+  };
+
+  /**
+   * skipMissionStep()
+   * Teleports player to the current step's final waypoint then advances.
+   * No-op if no mission active or current step has no waypoints.
+   */
+  window.skipMissionStep = function skipMissionStep() {
+    if (!activeMission) { return; }
+    var completionPos = _getStepCompletionPos(activeMission.steps[activeStepIdx]);
+    if (!completionPos) { return; }
+    if (window.camera) {
+      window.camera.position.set(completionPos.x, PLAYER_HEIGHT, completionPos.z);
+    }
+    window.completeMissionStep();
   };
 
   /**

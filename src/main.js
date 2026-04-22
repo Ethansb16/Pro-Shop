@@ -212,6 +212,9 @@
     if (e.code === 'KeyF' && controls.isLocked && window._missionActive) {
       window.completeMissionStep();
     }
+    if (e.code === 'KeyX' && controls.isLocked && window._missionActive) {
+      window.skipMissionStep();
+    }
     if (e.code === 'Escape' && window._panelOpen) {
       window.closePanel();
     }
