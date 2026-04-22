@@ -96,7 +96,7 @@ None yet.
 | 260418-ip4 | Remove scheduling-board/policy-board; reposition 8 station trigger Box3 volumes to player-walked coords | 2026-04-18 | b939f69 | [260418-ip4-reposition-station-triggers-and-remove-s](.planning/quick/260418-ip4-reposition-station-triggers-and-remove-s/) |
 | 260418-iy0 | Add I-key computer interactable at Fusion POS; fullscreen iframe overlay shows embedded Pro Shop website | 2026-04-18 | 08445a6 | [260418-iy0-add-i-key-computer-interactable-at-fusio](.planning/quick/260418-iy0-add-i-key-computer-interactable-at-fusio/) |
 | 260418-lqc | Add Opening Procedure mission system: M-key start near opening checklist, teleport, HUD instruction, F-key step advance | 2026-04-18 | a892f13 | [260418-lqc-add-opening-procedure-mission-system](.planning/quick/260418-lqc-add-opening-procedure-mission-system/) |
-| 260421-sc9 | Add step 4 (turn-on-computer) to Opening Procedure; destination-verification with 3m radius; skip button teleport; suppress E/I prompts during mission | 2026-04-22 | ee35094 | [260421-sc9-add-step-4-to-opening-procedure-mission-](.planning/quick/260421-sc9-add-step-4-to-opening-procedure-mission-/) |
+| 260421-sc9 | Add step 4 (turn-on-computer) to Opening Procedure; destination-verification with 3m radius; skip button teleport; suppress E/I prompts during mission | 2026-04-22 | a4c895b | [260421-sc9-add-step-4-to-opening-procedure-mission-](.planning/quick/260421-sc9-add-step-4-to-opening-procedure-mission-/) |
 
 ### Blockers/Concerns
 
