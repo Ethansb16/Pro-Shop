@@ -60,6 +60,22 @@
             { x: 1.574, z: 0.663 },
             { x: 2.434, z: -14.506 }
           ]
+        },
+        {
+          id: 'collect-ipads-towels',
+          instruction: 'Step 5 of Opening Procedure: Go to the front desk and collect the fitness class iPads and lost and found. Also refill hand towels and empty the dirty towel bin.',
+          completePrompt: 'Press F to continue',
+          waypoints: [
+            { x:  2.447, z: -14.066 },
+            { x:  1.112, z:  -0.277 },
+            { x:  2.407, z:  26.232 },
+            { x: 16.055, z:  26.525 },
+            { x: 12.775, z: -31.151 },
+            { x:  7.279, z: -31.045 },
+            { x:  7.181, z: -46.879 },
+            { x:  3.683, z: -46.813 },
+            { x:  3.481, z: -43.405 }
+          ]
         }
       ]
     }
