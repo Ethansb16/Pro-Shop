@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 Phase: 03 (stations-interaction) — EXECUTING
 Plan: 1 of 1
 Status: Phase complete — ready for verification
-Last activity: 2026-04-22 - Completed quick task 260421-sc9: add step 4 to Opening Procedure mission, destination-verification, skip button
+Last activity: 2026-04-23 - Completed quick task 260423-mv6: add step 5 to Opening Procedure mission (collect iPads, towels)
 
 Progress: [##░░░░░░░░] 25%
 
@@ -97,6 +97,7 @@ None yet.
 | 260418-iy0 | Add I-key computer interactable at Fusion POS; fullscreen iframe overlay shows embedded Pro Shop website | 2026-04-18 | 08445a6 | [260418-iy0-add-i-key-computer-interactable-at-fusio](.planning/quick/260418-iy0-add-i-key-computer-interactable-at-fusio/) |
 | 260418-lqc | Add Opening Procedure mission system: M-key start near opening checklist, teleport, HUD instruction, F-key step advance | 2026-04-18 | a892f13 | [260418-lqc-add-opening-procedure-mission-system](.planning/quick/260418-lqc-add-opening-procedure-mission-system/) |
 | 260421-sc9 | Add step 4 (turn-on-computer) to Opening Procedure; destination-verification with 3m radius; skip button teleport; suppress E/I prompts during mission | 2026-04-22 | a4c895b | [260421-sc9-add-step-4-to-opening-procedure-mission-](.planning/quick/260421-sc9-add-step-4-to-opening-procedure-mission-/) |
+| 260423-mv6 | Add step 5 to Opening Procedure mission: collect fitness class iPads, lost and found, refill hand towels, empty dirty towel bin | 2026-04-23 | d7f2e5a | [260423-mv6-add-step-5-to-opening-procedure-mission-](.planning/quick/260423-mv6-add-step-5-to-opening-procedure-mission-/) |
 
 ### Blockers/Concerns
 
@@ -105,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-22T03:27:56Z
-Stopped at: Completed quick task 260421-sc9
+Last session: 2026-04-23T23:27:49Z
+Stopped at: Completed quick task 260423-mv6
 Resume file: None
