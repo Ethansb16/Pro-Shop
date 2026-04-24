@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-04-22T03:27:56Z"
-last_activity: 2026-04-22 - Completed quick task 260421-sc9: add step 4 to Opening Procedure mission, destination-verification, skip button
+last_updated: "2026-04-24T00:24:42Z"
+last_activity: 2026-04-24 - Completed quick task 260423-o3k: add per-step glow spheres to Opening Procedure mission
 progress:
   total_phases: 4
   completed_phases: 2
@@ -98,6 +98,7 @@ None yet.
 | 260418-lqc | Add Opening Procedure mission system: M-key start near opening checklist, teleport, HUD instruction, F-key step advance | 2026-04-18 | a892f13 | [260418-lqc-add-opening-procedure-mission-system](.planning/quick/260418-lqc-add-opening-procedure-mission-system/) |
 | 260421-sc9 | Add step 4 (turn-on-computer) to Opening Procedure; destination-verification with 3m radius; skip button teleport; suppress E/I prompts during mission | 2026-04-22 | a4c895b | [260421-sc9-add-step-4-to-opening-procedure-mission-](.planning/quick/260421-sc9-add-step-4-to-opening-procedure-mission-/) |
 | 260423-mv6 | Add step 5 to Opening Procedure mission: collect fitness class iPads, lost and found, refill hand towels, empty dirty towel bin | 2026-04-23 | d7f2e5a | [260423-mv6-add-step-5-to-opening-procedure-mission-](.planning/quick/260423-mv6-add-step-5-to-opening-procedure-mission-/) |
+| 260423-o3k | Add per-step glow spheres to Opening Procedure mission: pulsing cyan spheres at target positions for steps 0-3 | 2026-04-24 | 50bdfd5 | [260423-o3k-add-per-step-glow-spheres-to-opening-pro](.planning/quick/260423-o3k-add-per-step-glow-spheres-to-opening-pro/) |
 
 ### Blockers/Concerns
 
@@ -106,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T23:27:49Z
-Stopped at: Completed quick task 260423-mv6
+Last session: 2026-04-24T00:24:42Z
+Stopped at: Completed quick task 260423-o3k
 Resume file: None
