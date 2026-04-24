@@ -18,6 +18,9 @@
 
   window._missionActive = false;
 
+  var glowMeshes = [];
+  window._missionGlowMeshes = glowMeshes;
+
   // ---- Mission definitions -------------------------------------------------
 
   var MISSIONS = {
@@ -30,12 +33,14 @@
           spawnPos: { x: 12.893, z: -47.240 },
           spawnRotY: Math.PI / 2,
           instruction: 'Step 1 of Opening Procedure: Ask the front desk to radio the facility supervisors to open the Pro Shop.',
-          completePrompt: 'Press F to continue'
+          completePrompt: 'Press F to continue',
+          glowPoints: [{ x: 9.995, y: 2.72, z: -46.029 }]
         },
         {
           id: 'clock-in',
           instruction: 'Step 2 of Opening Procedure: Head to the Timekeeping iPads to clock in, or clock in from your phone.',
           completePrompt: 'Press F to continue',
+          glowPoints: [{ x: 0.419, y: 1.6, z: 20.983 }],
           waypoints: [
             { x: 12.893, z: -47.240 },
             { x: 14.817, z:  26.806 },
@@ -47,6 +52,7 @@
           id: 'unlock-cabinets',
           instruction: 'Step 3 of Opening Procedure: Grab the key from the key box and unlock all the cabinets and drawers, then return the key to the key box.',
           completePrompt: 'Press F to continue',
+          glowPoints: [{ x: 3.639, y: 2.72, z: 0.355 }],
           waypoints: [
             { x:  1.889, z:  20.988 },
             { x:  1.574, z:   0.663 }
@@ -56,6 +62,7 @@
           id: 'turn-on-computer',
           instruction: 'Step 4 of Opening Procedure: Turn on the computer.',
           completePrompt: 'Press F to continue',
+          glowPoints: [{ x: 4.043, y: 2.72, z: -15.812 }],
           waypoints: [
             { x: 1.574, z: 0.663 },
             { x: 2.434, z: -14.506 }
@@ -183,6 +190,33 @@
     _missionScene.add(activeLine);
   }
 
+  function clearGlowMeshes() {
+    if (glowMeshes.length > 0) {
+      if (_missionScene) {
+        for (var ci = 0; ci < glowMeshes.length; ci++) {
+          _missionScene.remove(glowMeshes[ci]);
+        }
+      }
+      glowMeshes[0].geometry.dispose();
+      glowMeshes[0].material.dispose();
+      glowMeshes.length = 0;
+    }
+  }
+
+  function createGlowMeshes(step) {
+    clearGlowMeshes();
+    if (!step.glowPoints || !step.glowPoints.length || !_missionScene) { return; }
+    var geo = new THREE.SphereGeometry(0.35, 16, 16);
+    var mat = new THREE.MeshBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.35, depthWrite: false });
+    for (var gi = 0; gi < step.glowPoints.length; gi++) {
+      var gp   = step.glowPoints[gi];
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(gp.x, gp.y, gp.z);
+      _missionScene.add(mesh);
+      glowMeshes.push(mesh);
+    }
+  }
+
   function showInstruction(text) {
     instructionEl.textContent = text;
     instructionEl.style.display = 'block';
@@ -230,6 +264,7 @@
     if (step.completePrompt) {
       showStepPrompt(step.completePrompt);
     }
+    createGlowMeshes(step);
   }
 
   function endMission() {
@@ -240,6 +275,7 @@
     activeMission  = null;
     activeStepIdx  = 0;
     window._missionActive = false;
+    clearGlowMeshes();
   }
 
   // ---- Window API ----------------------------------------------------------

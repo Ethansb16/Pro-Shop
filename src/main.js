@@ -306,6 +306,14 @@
 
     posDisplay.textContent = 'X:' + camera.position.x.toFixed(2) + '  Y:' + camera.position.y.toFixed(2) + '  Z:' + camera.position.z.toFixed(2);
 
+    // Pulse mission glow meshes
+    if (window._missionGlowMeshes && window._missionGlowMeshes.length > 0) {
+      var glowOpacity = 0.2 + 0.25 * (0.5 + 0.5 * Math.sin(now * 0.003));
+      for (var gi = 0; gi < window._missionGlowMeshes.length; gi++) {
+        window._missionGlowMeshes[gi].material.opacity = glowOpacity;
+      }
+    }
+
     renderer.render(scene, camera);
   }
 
