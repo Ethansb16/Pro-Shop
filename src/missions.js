@@ -21,6 +21,11 @@
   var glowMeshes = [];
   window._missionGlowMeshes = glowMeshes;
 
+  var activeSubSteps = null;
+  var _allSubStepsDone = false;
+  var subStepGlowMeshes = [];
+  window._missionSubStepGlowMeshes = subStepGlowMeshes;
+
   // ---- Mission definitions -------------------------------------------------
 
   var MISSIONS = {
@@ -70,18 +75,14 @@
         },
         {
           id: 'collect-ipads-towels',
-          instruction: 'Step 5 of Opening Procedure: Go to the front desk and collect the fitness class iPads and lost and found. Also refill hand towels and empty the dirty towel bin.',
-          completePrompt: 'Press F to continue',
-          waypoints: [
-            { x:  2.447, z: -14.066 },
-            { x:  1.112, z:  -0.277 },
-            { x:  2.407, z:  26.232 },
-            { x: 16.055, z:  26.525 },
-            { x: 12.775, z: -31.151 },
-            { x:  7.279, z: -31.045 },
-            { x:  7.181, z: -46.879 },
-            { x:  3.683, z: -46.813 },
-            { x:  3.481, z: -43.405 }
+          instruction: 'Step 5 of Opening Procedure: Complete all tasks to finish opening the Pro Shop.',
+          subSteps: [
+            { id: 'empty-towel-bin',  label: 'Empty the dirty towel bin',                   glowPoint: { x: 10.020, y: 2.72, z: -43.855 } },
+            { id: 'refill-towels',    label: 'Refill hand/shower towels',                   glowPoint: { x:  9.133, y: 1.6,  z: -35.844 } },
+            { id: 'collect-tablets',  label: 'Bring fitness class tablets to the Pro Shop', glowPoint: { x:  4.764, y: 1.6,  z: -43.995 } },
+            { id: 'lost-found',       label: 'Grab non-valuable lost and found items',      glowPoint: { x:  0.784, y: 2.72, z: -41.717 } },
+            { id: 'grab-key',         label: 'Grab valuable drawer key from lock box',      glowPoint: { x:  2.180, y: 1.6,  z: -39.526 } },
+            { id: 'grab-valuable',    label: 'Grab the valuable from the valuables drawer', glowPoint: { x:  1.191, y: 2.72, z: -48.097 }, requiresPrev: true }
           ]
         }
       ]
@@ -167,6 +168,27 @@
   ].join(';');
   document.body.appendChild(skipPromptEl);
 
+  var checklistEl = document.createElement('div');
+  checklistEl.id = 'mission-checklist';
+  checklistEl.style.cssText = [
+    'position:fixed',
+    'top:70px',
+    'left:50%',
+    'transform:translateX(-50%)',
+    'background:rgba(0,0,0,0.75)',
+    'color:#fff',
+    'font-family:sans-serif',
+    'font-size:14px',
+    'padding:10px 20px',
+    'border-radius:8px',
+    'max-width:500px',
+    'text-align:left',
+    'display:none',
+    'z-index:15',
+    'pointer-events:none'
+  ].join(';');
+  document.body.appendChild(checklistEl);
+
   // ---- Private helpers -----------------------------------------------------
 
   function clearLine() {
@@ -217,6 +239,78 @@
     }
   }
 
+  function renderChecklist() {
+    if (!activeSubSteps) { return; }
+    var doneCount = 0;
+    var html = '<strong>Tasks:</strong><br>';
+    for (var ri = 0; ri < activeSubSteps.length; ri++) {
+      var sub = activeSubSteps[ri];
+      var isLocked = sub.requiresPrev && ri > 0 && !activeSubSteps[ri - 1].done;
+      if (sub.done) {
+        doneCount++;
+        html += '<span style="color:#0f0">&#10003; <s>' + sub.label + '</s></span><br>';
+      } else if (isLocked) {
+        html += '<span style="color:#888">&#10007; <em>' + sub.label + '</em> (locked)</span><br>';
+      } else {
+        html += '<span style="color:#fff">&#9675; ' + sub.label + '</span><br>';
+      }
+    }
+    html += '<br><em>' + doneCount + '/' + activeSubSteps.length + ' complete</em>';
+    checklistEl.innerHTML = html;
+    checklistEl.style.display = 'block';
+  }
+
+  function _addSubStepGlow(sub) {
+    if (!_missionScene) { return; }
+    var geo  = new THREE.SphereGeometry(0.35, 16, 16);
+    var mat  = new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.35, depthWrite: false });
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(sub.glowPoint.x, sub.glowPoint.y, sub.glowPoint.z);
+    _missionScene.add(mesh);
+    subStepGlowMeshes.push(mesh);
+  }
+
+  function _removeSubStepGlow(sub) {
+    for (var ri = 0; ri < subStepGlowMeshes.length; ri++) {
+      var m = subStepGlowMeshes[ri];
+      if (Math.abs(m.position.x - sub.glowPoint.x) < 0.01 &&
+          Math.abs(m.position.z - sub.glowPoint.z) < 0.01) {
+        if (_missionScene) { _missionScene.remove(m); }
+        m.geometry.dispose();
+        m.material.dispose();
+        subStepGlowMeshes.splice(ri, 1);
+        return;
+      }
+    }
+  }
+
+  function initSubSteps(step) {
+    activeSubSteps = step.subSteps.map(function (s) {
+      return { id: s.id, label: s.label, glowPoint: s.glowPoint, requiresPrev: !!s.requiresPrev, done: false };
+    });
+    _allSubStepsDone = false;
+    for (var ii = 0; ii < activeSubSteps.length; ii++) {
+      if (!activeSubSteps[ii].requiresPrev) {
+        _addSubStepGlow(activeSubSteps[ii]);
+      }
+    }
+    renderChecklist();
+    hideStepPrompt();
+  }
+
+  function clearSubSteps() {
+    for (var ci = 0; ci < subStepGlowMeshes.length; ci++) {
+      var m = subStepGlowMeshes[ci];
+      if (_missionScene) { _missionScene.remove(m); }
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+    subStepGlowMeshes.length = 0;
+    activeSubSteps = null;
+    _allSubStepsDone = false;
+    checklistEl.style.display = 'none';
+  }
+
   function showInstruction(text) {
     instructionEl.textContent = text;
     instructionEl.style.display = 'block';
@@ -258,16 +352,24 @@
       skipPromptEl.style.display = 'block';
     } else {
       clearLine();
-      skipPromptEl.style.display = 'none';
+      if (step.subSteps && step.subSteps.length) {
+        skipPromptEl.style.display = 'block';
+      } else {
+        skipPromptEl.style.display = 'none';
+      }
     }
     showInstruction(step.instruction);
     if (step.completePrompt) {
       showStepPrompt(step.completePrompt);
     }
     createGlowMeshes(step);
+    if (step.subSteps && step.subSteps.length) {
+      initSubSteps(step);
+    }
   }
 
   function endMission() {
+    clearSubSteps();
     clearLine();
     hideInstruction();
     hideStepPrompt();
@@ -336,19 +438,93 @@
    */
   window.completeMissionStep = function completeMissionStep() {
     if (!activeMission) { return; }
-    var currentStep    = activeMission.steps[activeStepIdx];
-    var completionPos  = _getStepCompletionPos(currentStep);
-    if (completionPos && window.camera) {
-      var cam  = window.camera.position;
-      var dx   = cam.x - completionPos.x;
-      var dz   = cam.z - completionPos.z;
-      var dist = Math.sqrt(dx * dx + dz * dz);
-      if (dist > COMPLETION_RADIUS) {
+
+    // --- Sub-step mode ---
+    if (activeSubSteps !== null) {
+      // If all sub-steps are already done, advance on second F press
+      if (_allSubStepsDone) {
+        clearSubSteps();
+        activeStepIdx++;
+        if (activeStepIdx >= activeMission.steps.length) {
+          endMission();
+        } else {
+          beginStep(activeMission.steps[activeStepIdx]);
+        }
+        return;
+      }
+
+      // Find nearest incomplete, unlocked sub-step within COMPLETION_RADIUS
+      var cam = window.camera ? window.camera.position : null;
+      var nearestSub = null;
+      var nearestDist = Infinity;
+      for (var si = 0; si < activeSubSteps.length; si++) {
+        var sub = activeSubSteps[si];
+        if (sub.done) { continue; }
+        var isLocked = sub.requiresPrev && si > 0 && !activeSubSteps[si - 1].done;
+        if (isLocked) { continue; }
+        if (cam) {
+          var dx = cam.x - sub.glowPoint.x;
+          var dz = cam.z - sub.glowPoint.z;
+          var dist = Math.sqrt(dx * dx + dz * dz);
+          if (dist < nearestDist) {
+            nearestDist = dist;
+            nearestSub = sub;
+          }
+        }
+      }
+
+      if (!nearestSub || nearestDist > COMPLETION_RADIUS) {
         var savedText = instructionEl.textContent;
-        instructionEl.textContent = 'Reach your destination first';
+        instructionEl.textContent = 'Walk to a task location';
         setTimeout(function () {
           if (instructionEl.style.display !== 'none') {
             instructionEl.textContent = savedText;
+          }
+        }, 2000);
+        return;
+      }
+
+      // Mark sub-step done
+      nearestSub.done = true;
+      _removeSubStepGlow(nearestSub);
+
+      // Unlock next sub-step if it has requiresPrev
+      var subIdx = activeSubSteps.indexOf(nearestSub);
+      if (subIdx >= 0 && subIdx + 1 < activeSubSteps.length) {
+        var nextSub = activeSubSteps[subIdx + 1];
+        if (nextSub.requiresPrev && !nextSub.done) {
+          _addSubStepGlow(nextSub);
+        }
+      }
+
+      renderChecklist();
+
+      // Check if all done
+      var allDone = true;
+      for (var ai = 0; ai < activeSubSteps.length; ai++) {
+        if (!activeSubSteps[ai].done) { allDone = false; break; }
+      }
+      if (allDone) {
+        _allSubStepsDone = true;
+        showStepPrompt('All tasks complete! Press F to continue');
+      }
+      return;
+    }
+
+    // --- Normal mode ---
+    var currentStep    = activeMission.steps[activeStepIdx];
+    var completionPos  = _getStepCompletionPos(currentStep);
+    if (completionPos && window.camera) {
+      var cam2  = window.camera.position;
+      var dx2   = cam2.x - completionPos.x;
+      var dz2   = cam2.z - completionPos.z;
+      var dist2 = Math.sqrt(dx2 * dx2 + dz2 * dz2);
+      if (dist2 > COMPLETION_RADIUS) {
+        var savedText2 = instructionEl.textContent;
+        instructionEl.textContent = 'Reach your destination first';
+        setTimeout(function () {
+          if (instructionEl.style.display !== 'none') {
+            instructionEl.textContent = savedText2;
           }
         }, 2000);
         return;
@@ -387,6 +563,20 @@
    */
   window.skipMissionStep = function skipMissionStep() {
     if (!activeMission) { return; }
+
+    // Sub-step mode: mark all done and advance
+    if (activeSubSteps !== null) {
+      clearSubSteps();
+      activeStepIdx++;
+      if (activeStepIdx >= activeMission.steps.length) {
+        endMission();
+      } else {
+        beginStep(activeMission.steps[activeStepIdx]);
+      }
+      return;
+    }
+
+    // Normal mode: teleport to final waypoint then advance
     var completionPos = _getStepCompletionPos(activeMission.steps[activeStepIdx]);
     if (!completionPos) { return; }
     if (window.camera) {

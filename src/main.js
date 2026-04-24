@@ -314,6 +314,14 @@
       }
     }
 
+    // Pulse sub-step glow meshes (distinct frequency from main step glows)
+    if (window._missionSubStepGlowMeshes && window._missionSubStepGlowMeshes.length > 0) {
+      var subGlowOpacity = 0.2 + 0.25 * (0.5 + 0.5 * Math.sin(now * 0.005));
+      for (var si = 0; si < window._missionSubStepGlowMeshes.length; si++) {
+        window._missionSubStepGlowMeshes[si].material.opacity = subGlowOpacity;
+      }
+    }
+
     renderer.render(scene, camera);
   }
 
